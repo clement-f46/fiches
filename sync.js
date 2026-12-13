@@ -32,7 +32,10 @@ async function auth(type,body){
   if(!r.ok){const e=new Error("auth "+r.status);e.status=r.status;throw e}
   keep(await r.json());
 }
+/* une autre fenêtre a pu renouveler la session : on relit la plus récente */
+const reload=()=>{try{session=JSON.parse(localStorage.getItem("sb"))||session}catch(e){}};
 async function api(path,opt={}){
+  reload();
   if(Date.now()>session.exp-60000)await auth("refresh_token",{refresh_token:session.refresh});
   const r=await fetch(C.url+"/rest/v1/"+path,{...opt,headers:{apikey:C.key,Authorization:"Bearer "+session.access,"Content-Type":"application/json",...opt.headers}});
   if(!r.ok)throw new Error("api "+r.status);
@@ -92,9 +95,10 @@ window.addEventListener("DOMContentLoaded",()=>{
   btn.onclick=async()=>{
     if(session){session=null;localStorage.removeItem("sb");label();return sync()}
     const box=document.createElement("form");box.className="sheet";
-    box.innerHTML='<p class="t">Connexion</p><input class="inp" type="email" placeholder="E-mail" autocomplete="username" required><input class="inp" type="password" placeholder="Mot de passe" autocomplete="current-password" required><p class="msg"></p><button class="btn3 wide">Se connecter</button><button type="button" class="lnk">Annuler</button>';
+    box.innerHTML='<p class="t">Connexion</p><input class="inp" type="email" placeholder="E-mail" autocomplete="username" required><input class="inp" type="password" placeholder="Mot de passe" autocomplete="current-password" required><p style="margin:-8px 0 8px;text-align:right"><button type="button" class="lnk" id="eye" aria-pressed="false">Afficher le mot de passe</button></p><p class="msg"></p><button class="btn3 wide">Se connecter</button><button type="button" class="lnk">Annuler</button>';
     document.body.appendChild(box);
-    box.querySelector(".lnk").onclick=()=>box.remove();
+    box.querySelector(".lnk:not(#eye)").onclick=()=>box.remove();
+    const eye=box.querySelector("#eye");eye.onclick=()=>{const i=box.querySelectorAll("input")[1],show=i.type=="password";i.type=show?"text":"password";eye.textContent=(show?"Masquer":"Afficher")+" le mot de passe";eye.setAttribute("aria-pressed",show)};
     box.onsubmit=async e=>{e.preventDefault();const [m,p]=box.querySelectorAll("input");
       try{await auth("password",{email:m.value,password:p.value});box.remove();label();cursor="";sync()}
       catch(x){box.querySelector(".msg").textContent="Connexion impossible : vérifie l’e-mail, le mot de passe et le réseau."}};
