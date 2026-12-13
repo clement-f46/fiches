@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiches de révision</title>
+<meta name="claude:search" content="Application de fiches de révision à répétition espacée. On range des paquets et des sous-paquets dans des dossiers colorés, on crée des cartes question/réponse ou à trous, on importe des fiches et on révise. Style sombre inspiré de Noji, synchronisé entre téléphone et ordinateur.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F3F7;--cell:#FFFFFF;--cell2:#E6E9F0;--hero:#E8F1FB;--heroLine:#B7D3EE;--ink:#14171F;--mute:#6F7482;--line:#E1E4EB;--acc:#86C3F7;--acc-ink:#0F3558;--good:#5FA824;--prog:#3C8EE0;--bad:#D9434F;--field:#E9ECF2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0E10;--cell:#1E1E21;--cell2:#2B2B30;--hero:#212A33;--heroLine:#22405B;--ink:#F2F3F5;--mute:#9A9CA4;--line:#2B2B30;--good:#84C441;--prog:#4DA3F0;--bad:#EE6470;--field:#444448;color-scheme:dark}
+:root:not([data-theme="light"]) .tc{color:color-mix(in srgb,var(--c) 60%,#fff)}}
+:root[data-theme="dark"]{--bg:#0E0E10;--cell:#1E1E21;--cell2:#2B2B30;--hero:#212A33;--heroLine:#22405B;--ink:#F2F3F5;--mute:#9A9CA4;--line:#2B2B30;--good:#84C441;--prog:#4DA3F0;--bad:#EE6470;--field:#444448;color-scheme:dark}
+:root[data-theme="dark"] .tc{color:color-mix(in srgb,var(--c) 60%,#fff)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:14px 16px 150px}
+button{font-family:inherit;color:inherit}
+svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hdr{display:flex;align-items:center;gap:6px;margin-bottom:14px;min-height:46px}
+.hdr .ht{flex:1;text-align:center;font-weight:500;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr .sp{flex:1}
+.ib{width:42px;height:42px;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.ib:active{background:var(--cell2)}
+.ok{width:54px;height:46px;border:0;border-radius:16px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;cursor:pointer}
+h1{font-size:32px;font-weight:600;margin:6px 0 16px;letter-spacing:-.01em}
+.sect{color:var(--mute);margin:26px 8px 12px;font-size:17px}
+.fine{color:var(--mute);font-size:14px;margin:0 0 10px}
+.lbl{color:var(--mute);font-size:15px;margin:14px 8px 8px}
+.empty{background:var(--cell);border-radius:24px;padding:26px;text-align:center;color:var(--mute)}
+.msg{color:var(--bad);font-size:14px}
+.stat{text-align:center;color:var(--mute);font-size:12px;margin-top:24px}
+/* boutons */
+.btn3{border:0;background:var(--acc);color:var(--acc-ink);font-weight:600;font-size:18px;height:60px;padding:0 20px;border-radius:24px;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 62%,#000);margin-bottom:6px}
+.btn3:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--acc) 62%,#000)}
+.btn3:disabled{opacity:.45;box-shadow:none;transform:none}
+.btn3.wide{width:100%}
+.ghost{border:1px solid var(--line);background:var(--cell);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px;cursor:pointer}
+.ghost.sm{padding:6px 12px;font-size:13px}
+.ghost.red{color:var(--bad);border-color:var(--bad)}
+.row3{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row3>button{flex:1;min-width:92px}
+.lnk{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;cursor:pointer}
+.fab{position:fixed;right:20px;bottom:calc(26px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:50%;border:0;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 62%,#000);z-index:6}
+.fab svg{width:34px;height:34px;stroke-width:2.4}
+.pill{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));background:#fff;color:#14171F;border:0;border-radius:30px;padding:0 34px;height:58px;font-weight:600;font-size:18px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:6}
+/* accueil */
+.hero{background:var(--hero);border:2px solid var(--heroLine);border-radius:34px;padding:22px 20px 18px}
+.hero h2{margin:0 0 18px;font-size:22px;font-weight:600}
+.pbar{height:8px;display:flex;gap:6px;background:none;margin-bottom:10px}
+.pbar i{display:block;height:100%;background:var(--good);border-radius:6px;min-width:0}.pbar i.b{background:var(--prog)}
+.pbar.big{height:14px;margin:6px 0 12px}
+.cell{background:var(--cell);border-radius:30px;padding:18px 22px;margin-bottom:12px}
+.cell.go{display:flex;align-items:center;gap:18px;cursor:pointer;min-height:84px;font-size:19px;font-weight:500}
+.cell.go b{font-weight:500;overflow-wrap:anywhere}
+.tile{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 26%,var(--cell));color:var(--c);flex:none}
+.tile svg{width:30px;height:30px}
+/* arbre des paquets */
+.dk{margin-bottom:12px}
+.dk.root{background:var(--cell);border-radius:30px;padding:8px 12px}
+.sub{margin:0 0 6px 28px;padding-left:14px;border-left:2px solid var(--cell2)}
+.swrow{position:relative;overflow:hidden;border-radius:22px}
+.swacts{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;gap:10px}
+.cbtn{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#14171F;display:grid;place-items:center;cursor:pointer}
+.cbtn.red{background:#EE6470;color:#fff}
+.swcell{position:relative;display:flex;align-items:center;gap:14px;background:var(--cell);padding:14px 8px;min-height:68px;touch-action:pan-y;transition:transform .2s;z-index:1}
+.tog{width:38px;height:38px;border-radius:50%;background:var(--cell2);display:grid;place-items:center;font-size:24px;line-height:1;cursor:pointer;flex:none;color:var(--mute)}
+.tog.none{background:none;width:12px}
+.nm{flex:1;font-size:19px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;padding:6px 0}
+/* paquet */
+.dtitle{font-size:34px;font-weight:600;margin:4px 6px 16px;overflow-wrap:anywhere;line-height:1.15}
+.dcard{background:var(--cell);border-radius:34px;padding:26px 18px 20px;text-align:center;margin-bottom:22px}
+.dcard .big{font-size:64px;font-weight:700;line-height:1}
+.dcard .sub2{font-size:19px;margin:6px 0 22px}
+.three{display:flex;justify-content:space-around;margin-bottom:22px}
+.three div{flex:1;font-size:17px}.three b{display:inline-flex;gap:8px;align-items:center;font-size:28px;font-weight:600}.three span{display:block;margin-top:4px}
+.three svg{width:30px;height:30px}
+.banner{background:var(--cell);border-radius:22px;padding:14px 18px;margin:-6px 0 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:500}
+.sech{font-size:22px;font-weight:600;margin:6px 8px 12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin:0 6px 18px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:20px;height:20px;border-radius:7px;display:inline-block}
+.srch{display:flex;align-items:center;gap:10px;background:var(--cell);border-radius:22px;padding:0 16px;margin-bottom:16px;color:var(--mute)}
+.srch input{flex:1;border:0;background:none;color:var(--ink);font:inherit;padding:15px 0;outline:none;min-width:0}
+.kc{background:var(--cell);border-radius:28px;padding:18px 20px;margin-bottom:14px}
+.kh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:16px}
+.kh .st{display:inline-flex;align-items:center;gap:10px;color:var(--mute)}.kh .st.on{color:var(--good)}.kh .st.nw{color:var(--prog)}.kh .st.fz{color:var(--bad)}
+.kq{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:1.5}
+.kq mark{background:color-mix(in srgb,var(--prog) 30%,transparent);color:inherit;text-decoration:underline;border-radius:4px;padding:0 2px}
+.ka{margin-top:10px;color:var(--mute);font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cimg,.thumb{max-width:100%;max-height:170px;border-radius:14px;display:block;margin:10px 0}
+/* ajout */
+.fld{background:var(--field);border-radius:24px;padding:18px 20px;min-height:96px;font-size:18px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.fld:empty:before{content:attr(data-ph);color:var(--mute)}
+.fld .hid{background:color-mix(in srgb,var(--prog) 35%,transparent);text-decoration:underline;border-radius:4px}
+.trow{display:flex;align-items:center;gap:14px;padding:20px 8px;border-top:1px solid var(--line);margin-top:14px;font-size:18px}
+.trow span{flex:1}
+.tgl{width:60px;height:34px;border-radius:20px;background:var(--field);border:0;position:relative;cursor:pointer}
+.tgl:after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.tgl.on{background:var(--prog)}.tgl.on:after{left:30px}
+#tbar{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--cell);border-top:1px solid var(--line);display:flex;justify-content:center;gap:10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#tbar .ib{width:52px;height:46px;border-radius:14px}
+#tbar .pop{position:absolute;bottom:100%;left:0;right:0;background:var(--cell);border-top:1px solid var(--line);display:none;justify-content:center;gap:12px;padding:10px}
+#tbar .pop.on{display:flex}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--cell);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.x{background:var(--cell2);color:var(--mute);font-size:16px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:#fff;color:#14171F;padding:10px 18px;border-radius:20px;font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+/* feuilles */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--cell);border-radius:34px 34px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto;max-height:88vh;overflow:auto}
+.sx{display:flex;justify-content:flex-end;padding-bottom:14px;border-bottom:1px solid var(--line);margin:0 -20px 18px;padding-right:20px}
+.sx .ib{background:var(--cell2)}
+.inp{width:100%;font:inherit;color:var(--ink);background:var(--field);border:0;border-radius:22px;padding:20px 22px;margin-bottom:18px;outline:none}
+.sheet p.t{font-size:18px;margin:0 0 18px}
+.swr{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.ico0{width:66px;height:66px;border-radius:50%;background:var(--cell2);display:grid;place-items:center;color:var(--prog);flex:none}
+.vr{width:2px;height:34px;background:var(--cell2);flex:none}
+.swc{width:62px;height:62px;border-radius:50%;border:3px solid transparent;background:color-mix(in srgb,var(--c) 38%,var(--cell));cursor:pointer;padding:0;flex:none}
+.swc.on{border-color:var(--c)}
+.mi{display:flex;align-items:center;gap:18px;width:100%;background:var(--cell2);border:0;border-radius:26px;padding:22px 24px;margin-bottom:12px;font-size:19px;font-weight:500;cursor:pointer;text-align:left}
+.mi.off{opacity:.38;pointer-events:none}.mi.red{color:var(--bad)}
+.mi.ind{padding-left:calc(24px + var(--d,0)*22px)}
+.mi small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.fl{display:block;margin:10px 0}
+/* pré-cartes */
+.pre{background:var(--cell);border-radius:24px;border-left:6px solid var(--c,var(--prog));padding:14px 16px}
+.ptxt{white-space:pre-wrap;font-size:16px;overflow-wrap:anywhere}
+.mergeRow{text-align:center;margin:8px 0}
+.sl{white-space:pre-wrap;font-size:16px;overflow-wrap:anywhere;padding:2px 0}
+.cut{display:block;width:100%;border:1px dashed var(--prog);background:none;color:var(--prog);border-radius:10px;font:600 13px inherit;padding:4px;margin:4px 0;cursor:pointer}
+.edbox{background:var(--cell);border-radius:24px;padding:16px;margin-bottom:14px;font-size:18px;line-height:1.9;overflow-wrap:anywhere}
+.ln.k1{font-weight:700;color:var(--c,var(--prog))}.ln.k2{font-weight:600}
+.w{cursor:pointer;border-radius:5px;padding:1px 0}
+.w.hid{background:color-mix(in srgb,var(--prog) 35%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--prog) 35%,transparent)}
+.tc{color:var(--c)}
+.hd1{font-weight:700;color:var(--c,var(--prog))}.hd2{font-weight:600}
+.blank{display:inline-block;height:1.1em;vertical-align:text-bottom;margin:0 3px;border-bottom:3px solid var(--fc,var(--prog));background:color-mix(in srgb,var(--fc,var(--prog)) 16%,transparent);border-radius:4px 4px 0 0}
+mark.rev{background:color-mix(in srgb,var(--fc,var(--prog)) 24%,transparent);color:inherit;border-radius:4px;padding:0 4px;font-weight:700}
+/* étude */
+.stTop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.bar{flex:1;height:10px;background:var(--cell2);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--prog);border-radius:6px}
+.stTop span{font-size:14px;color:var(--mute);min-width:40px;text-align:right}
+.card{background:var(--cell);border-radius:30px;min-height:320px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;margin-bottom:16px;border-top:6px solid var(--fc,var(--cell2))}
+.card small{color:var(--fc,var(--prog));font-weight:600}
+.card .txt{font-size:24px;font-weight:600;line-height:1.35;text-align:center;padding:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .txt.long{font-size:18px;font-weight:500;text-align:left}
+.card .hint{color:var(--mute);font-size:13px;text-align:center}
+.note{font-size:16px;font-weight:400;color:var(--mute);margin-top:12px}
+.done{background:var(--cell);border-radius:30px;padding:28px 20px;text-align:center;color:var(--mute)}.done h2{color:var(--ink);margin:0 0 8px}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g{border:0;border-radius:18px;padding:12px 4px;color:#fff;cursor:pointer;line-height:1.2}
+.g b{display:block;font-size:14px}.g span{font-size:12px;opacity:.92}
+.g-again{background:#E5484D}.g-hard{background:#E59A0E}.g-good{background:#3FA66A}.g-easy{background:#3C8EE0}
+body.studying .fab,body.studying .pill{display:none}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0E0E10">
+</head>
+<body>
+<div class="wrap">
+<div id="main"></div>
+<p class="stat" id="stat"></p>
+</div>
+<div id="sheetbox"></div>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script>
+const SRC=(()=>{
+  const css=Array.from(document.querySelectorAll("style")).map(x=>x.textContent).find(x=>x.includes(".wrap{"))||"";
+  return "<!doctype html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>Fiches de révision</title>\n<meta name=\"claude:search\" content=\"Application de fiches de révision à répétition espacée. On range des paquets et des sous-paquets dans des dossiers colorés, on crée des cartes question/réponse ou à trous, on importe des fiches et on révise. Style sombre inspiré de Noji, synchronisé entre téléphone et ordinateur.\">\n<link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">\n"+"<style>"+css+"</style>\n</head>\n<body>\n"+"<div class=\"wrap\">\n<div id=\"main\"></div>\n<p class=\"stat\" id=\"stat\"></p>\n</div>\n<div id=\"sheetbox\"></div>\n<div id=\"toast\" role=\"status\"></div>\n"+"<script>"+document.currentScript.textContent+"<"+"/script>\n</body>\n</html>\n";
+})();
+const LK="fiches:v4",COLS=["folders","decks","cards","pre","log","meta"],IV=[0,0,1,3,7,14];
+const FC=["#4DA3F0","#8B7CF6","#E0A030","#F0606A","#7CC840"];
+const TC=["#F0606A","#E0A030","#7CC840","#4DA3F0","#8B7CF6"];
+const CRE=/\[\[(#[0-9a-fA-F]{3,8})\|([^\]]*?)\]\]/g,KRE=/\{\{([\s\S]+?)\}\}/g;
+let S={folders:[],decks:[],cards:[],pre:[],log:[],meta:[]},DB=null,ASSETS=null,ready={},status="Chargement…",pending=0,miss=false,chain=Promise.resolve();
+const N={v:"home",id:null};
+let queue=[],flipped=false,study=false,studyFrom="home",sdk=null,sessTotal=0,sessDone=0,armed=null,dirty=false;
+let sheet=null,exp=new Set(),search="",heroPick=null,imgDraft="",dq="",da="",editCard=null,revTog=false,lastFld="rf";
+let impSrc=null,impRes=null,peId=null,peTok=null,peNote="",splitId=null,justOpened=false;
+const today=()=>Math.floor(Date.now()/864e5);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);
+const byId=(col,id)=>S[col].find(x=>x.id==id);
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+const OK="";
+function stat(){const s=$("#stat");if(s)s.textContent=pending?"Synchronisation…":status}
+function fail(){status="Erreur de synchronisation : réessaie dans un instant";stat()}
+function enq(fn){
+  pending++;stat();
+  chain=chain.then(fn).catch(fail).then(()=>{
+    pending--;
+    if(!pending){if(miss){miss=false;pull().then(refresh).catch(()=>{})}stat()}
+  });
+}
+async function pull(){for(const c of COLS){const sn=await DB.collection(c).get();S[c]=sn.docs.map(d=>({id:d.id,...d.data()}))}}
+function put(col,o){
+  const i=S[col].findIndex(x=>x.id==o.id);i<0?S[col].push(o):S[col][i]=o;
+  if(DB){const r={...o};delete r.id;enq(()=>DB.collection(col).doc(o.id).set(r))}else saveLocal();
+}
+function rem(col,id){
+  S[col]=S[col].filter(x=>x.id!=id);
+  if(DB)enq(()=>DB.collection(col).doc(id).delete());else saveLocal();
+}
+function typing(){const a=document.activeElement;return a&&(/INPUT|TEXTAREA/.test(a.tagName)||a.isContentEditable)&&a.type!="file"&&((a.value||a.textContent||"").trim()!=="")}
+function refresh(){if(typing()||N.v=="add"||sheet)dirty=true;else render()}
+function sub(col){
+  DB.collection(col).onSnapshot(sn=>{
+    if(pending){miss=true;return}
+    S[col]=sn.docs.map(d=>({id:d.id,...d.data()}));ready[col]=1;
+    if(COLS.every(c=>ready[c]))status=OK;
+    refresh();
+  },()=>{status="Erreur de synchronisation";refresh()});
+}
+async function init(){
+  try{DB=window.claude?await claude.use("db"):null}catch(e){DB=null}
+  try{ASSETS=window.claude?await claude.use("assets"):null}catch(e){ASSETS=null}
+  if(DB)COLS.forEach(sub);
+  else{
+    try{const r=localStorage.getItem(LK);if(r)S={...S,...JSON.parse(r)}}catch(e){}
+    status="Mode local : non synchronisé entre appareils";render();
+  }
+}
+/* ---------- icônes ---------- */
+const P={
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ dots:'<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
+ move:'<path d="M5 20v-6a4 4 0 0 1 4-4h10M15 5l5 5-5 5"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ grad:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+ cloze:'<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3.2 3.2"/>',
+ color:'<path d="M6 17L12 4l6 13M8.4 12.5h7.2"/><path d="M5 21h14" stroke="#F0606A"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
+ imp:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ check:'<path d="M5 13l4 4L19 7"/>',pencil:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+ cir:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',pause:'<path d="M9 5v14M15 5v14"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+ swap:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+ hist:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+/* ---------- texte enrichi ---------- */
+function rich(t,hide){
+  let h=esc(t||"").replace(CRE,'<span class="tc" style="--c:$1">$2</span>');
+  h=h.replace(/^(#{1,2}) (.*)$/gm,(m,a,b)=>`<span class="hd${a.length}">${b}</span>`);
+  return h.replace(KRE,(m,x)=>hide?`<span class="blank" style="min-width:${Math.max(3,x.replace(/<[^>]*>/g,"").length)}ch"></span>`:`<mark class="rev">${x}</mark>`);
+}
+const richEd=t=>esc(t||"").replace(CRE,'<span class="tc" data-c="$1" style="--c:$1">$2</span>').replace(KRE,'<span class="hid">$1</span>').replace(/\n/g,"<br>");
+function ser(node){
+  let s="";
+  node.childNodes.forEach(n=>{
+    if(n.nodeType==3)s+=n.nodeValue.replace(/\u00a0/g," ");
+    else if(n.nodeType==1){
+      const t=n.tagName;
+      if(t=="BR")s+="\n";
+      else if(n.classList.contains("hid")){const i=ser(n);if(i.trim())s+="{{"+i+"}}"}
+      else if(n.dataset&&n.dataset.c){const i=ser(n).replace(/\]/g,")");s+=i.trim()?"[["+n.dataset.c+"|"+i+"]]":i}
+      else if(t=="DIV"||t=="P"){if(s&&!s.endsWith("\n"))s+="\n";s+=ser(n)}
+      else s+=ser(n);
+    }
+  });
+  return s;
+}
+const plain=t=>String(t||"").replace(CRE,"$2").replace(KRE,"$1").replace(/^#{1,2} /gm,"");
+const hasK=l=>/\{\{[\s\S]+?\}\}/.test(l);
+const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const safeImg=u=>typeof u=="string"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)?u:"";
+/* ---------- arbre ---------- */
+const sortN=(a,b)=>a.name.localeCompare(b.name,"fr");
+const colOf=f=>(f&&f.color)||FC[0];
+const plural=(n,w)=>`${n} ${w}${n>1?"s":""}`;
+const kids=id=>S.decks.filter(d=>d.parent==id);
+const rootDecks=f=>S.decks.filter(d=>!d.parent&&(d.folder||"")==(f||""));
+function subtree(id,seen){seen=seen||new Set();if(seen.has(id))return[];seen.add(id);const o=[id];kids(id).forEach(k=>o.push(...subtree(k.id,seen)));return o}
+function folderOf(d){let g=0;while(d&&d.parent&&g++<30)d=byId("decks",d.parent);return d?byId("folders",d.folder):null}
+function cardsOf(id){const s=new Set(subtree(id));return S.cards.filter(c=>s.has(c.deck))}
+const isDue=c=>!c.frozen&&c.due<=today();
+const isMast=c=>!!c.reps&&(c.box||1)>=4;
+function setLast(id){const m=byId("meta","last");if(!m||m.deck!=id)put("meta",{id:"last",deck:id})}
+function pickHero(){
+  const last=byId("meta","last"),ld=last&&byId("decks",last.deck);
+  const dueOf=d=>cardsOf(d.id).filter(isDue).length;
+  if(ld&&dueOf(ld)>0)return ld;
+  const c=S.decks.filter(d=>dueOf(d)>0);
+  if(heroPick&&c.some(d=>d.id==heroPick))return byId("decks",heroPick);
+  if(c.length){const d=c[Math.floor(Math.random()*c.length)];heroPick=d.id;return d}
+  return ld||null;
+}
+/* ---------- éditeur de trous (mots cliquables) ---------- */
+function tokenize(md){
+  let hid=0,col=null;
+  return md.split("\n").map(line=>{
+    let k=0;const m=line.match(/^(#{1,2}) /);if(m){k=m[1].length;line=line.slice(m[0].length)}
+    const L={k,w:[]},re=/(\{\{)|(\}\})|\[\[(#[0-9a-fA-F]{3,8})\||(\]\])|(\s+)|([^\s{}\[\]]+|[{}\[\]])/g;let x;
+    while((x=re.exec(line))){
+      if(x[1])hid++;else if(x[2])hid=Math.max(0,hid-1);else if(x[3])col=x[3];else if(x[4])col=null;
+      else if(x[5])L.w.push({s:1,t:" "});else L.w.push({t:x[6],c:col,h:hid>0});
+    }
+    return L;
+  });
+}
+function serialize(toks){
+  const wt=x=>x.s?x.t:(x.c?`[[${x.c}|${x.t}]]`:x.t);
+  return toks.map(L=>{
+    const w=L.w;let s="";
+    for(let i=0;i<w.length;i++){
+      if(!w[i].s&&w[i].h){
+        let j=i,g="";
+        while(j<w.length){
+          if(!w[j].s&&w[j].h){g+=wt(w[j]);j++}
+          else if(w[j].s&&w[j+1]&&!w[j+1].s&&w[j+1].h){g+=" ";j++}
+          else break;
+        }
+        s+="{{"+g+"}}";i=j-1;
+      }else s+=wt(w[i]);
+    }
+    return (L.k?"#".repeat(L.k)+" ":"")+s;
+  }).join("\n");
+}
+function edHTML(){
+  return peTok.map((L,li)=>`<div class="ln k${L.k}">`+(L.w.length?L.w.map((x,i)=>{
+    if(x.s){const a=L.w[i-1],b=L.w[i+1];return a&&b&&!a.s&&!b.s&&a.h&&b.h?`<span class="w hid"> </span>`:" "}
+    const act=x.t=="•"?"":` data-a="tw" data-id="${li}.${i}"`;
+    return `<span class="w${x.h?" hid":""}${x.c?" tc":""}"${act}${x.c?` style="--c:${x.c}"`:""}>${esc(x.t)}</span>`;
+  }).join(""):" ")+`</div>`).join("");
+}
+function splitParts(text){
+  const lines=text.split("\n").filter(l=>l.trim());
+  const first=lines.findIndex(l=>/^## /.test(l));
+  if(first>=0){
+    const head=lines.slice(0,first),secs=[];
+    lines.slice(first).forEach(l=>{if(/^## /.test(l))secs.push([l]);else secs[secs.length-1].push(l)});
+    return secs.map(s=>head.concat(s).join("\n"));
+  }
+  const head=lines.length&&/^# /.test(lines[0])?[lines[0]]:[];
+  return lines.slice(head.length);
+}
+function splitInto(p,parts){
+  if(parts.length<2)return;
+  const sib=S.pre.filter(x=>x.deck==p.deck&&x.order>p.order).map(x=>x.order),next=sib.length?Math.min(...sib):p.order+1000,step=(next-p.order)/parts.length;
+  put("pre",{...p,text:parts[0]});
+  parts.slice(1).forEach((t,i)=>{const o={id:uid(),deck:p.deck,text:t,order:p.order+step*(i+1),t:Date.now()+i};if(p.color)o.color=p.color;put("pre",o)});
+}
+function mergeWithNext(id){
+  const p=byId("pre",id);if(!p)return;
+  const nx=S.pre.filter(x=>x.deck==p.deck&&x.order>p.order).sort((a,b)=>a.order-b.order)[0];if(!nx)return;
+  put("pre",{...p,text:p.text+"\n"+nx.text});rem("pre",nx.id);
+}
+/* ---------- vues ---------- */
+function startQ(all){
+  const ids=new Set(subtree(sdk));
+  queue=S.cards.filter(c=>ids.has(c.deck)&&!c.frozen&&(all||c.due<=today())).map(c=>c.id);
+  for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
+  flipped=false;
+}
+function nextDue(c,g){
+  const b=c.box||1;
+  if(g=="again")return{box:1,d:0};
+  if(g=="hard")return{box:b,d:Math.max(1,Math.round(IV[b]/2))};
+  if(g=="good"){const nb=Math.min(5,b+1);return{box:nb,d:b==5?30:IV[nb]}}
+  const nb=Math.min(5,b+2);return{box:nb,d:b+2>=5?(b==5?45:30):IV[nb]};
+}
+const lab=d=>d==0?"Maintenant":d+" j";
+const GR=[["again","À revoir"],["hard","Difficile"],["good","Bien"],["easy","Facile"]];
+const G=["again","hard","good","easy"];
+
+function deckRow(d,root){
+  const ks=kids(d.id).sort(sortN),open=exp.has(d.id);
+  const row=`<div class="swrow"><div class="swacts"><button class="cbtn" data-a="sheet" data-id="nd:${d.id}:" aria-label="Créer un sous-paquet">${ic("plus")}</button><button class="cbtn" data-a="sheet" data-id="mv:d:${d.id}" aria-label="Déplacer">${ic("move")}</button><button class="cbtn red" data-a="sheet" data-id="cf:d:${d.id}" aria-label="Supprimer">${ic("trash")}</button></div><div class="swcell" data-swipe><div class="tog${ks.length?"":" none"}"${ks.length?` data-a="tog" data-id="${d.id}"`:""}>${ks.length?(open?"−":"+"):""}</div><div class="nm" data-a="opend" data-id="${d.id}">${esc(d.name)}</div></div></div>`;
+  return `<div class="dk${root?" root":""}">${row}${open&&ks.length?`<div class="sub">${ks.map(k=>deckRow(k,false)).join("")}</div>`:""}</div>`;
+}
+function vHome(){
+  const hero=pickHero();let h="";
+  if(hero){
+    const cs=cardsOf(hero.id).filter(c=>!c.frozen),due=cs.filter(isDue).length,m=cs.filter(isMast).length,pr=cs.filter(c=>c.reps&&!isMast(c)).length,t=cs.length||1;
+    h+=`<div class="hero"><h2>${esc(hero.name)}</h2><div class="pbar"><i style="width:${100*m/t}%"></i><i class="b" style="width:${100*pr/t}%"></i></div><p class="fine">Cartes mémorisées : <b>${m}</b> / ${cs.length}</p><button class="btn3 wide" data-a="studyd" data-id="${hero.id}"${due?"":" disabled"}>${due?`Étudier ${plural(due,"carte")} 🔥`:"Aucune carte à réviser"}</button></div>`;
+  }
+  h+=`<p class="sect">Mes paquets</p>`;
+  const fl=S.folders.slice().sort(sortN).map(f=>`<div class="cell go" data-a="openf" data-id="${f.id}" tabindex="0"><div class="tile" style="--c:${colOf(f)}">${ic("folder")}</div><b>${esc(f.name)}</b></div>`).join("");
+  const rd=rootDecks("").sort(sortN).map(d=>deckRow(d,true)).join("");
+  h+=fl+rd;
+  if(!fl&&!rd)h+=`<p class="empty">Crée ton premier dossier avec le bouton +.</p>`;
+  return h+`<div style="text-align:center;margin-top:22px"></div><button class="fab" data-a="sheet" data-id="nf" aria-label="Nouveau dossier">${ic("plus")}</button>`;
+}
+function vFolder(){
+  const f=byId("folders",N.id);if(!f){N.v="home";return vHome()}
+  const ds=rootDecks(f.id).sort(sortN);
+  return `<div class="hdr"><button class="ib" data-a="home" aria-label="Retour">${ic("back")}</button><b class="ht">${esc(f.name)}</b><button class="ib" data-a="sheet" data-id="nf:${f.id}" aria-label="Modifier le dossier">${ic("pencil")}</button><button class="ib" data-a="sheet" data-id="fm:${f.id}" aria-label="Plus">${ic("dots")}</button></div>`
+   +ds.map(d=>deckRow(d,true)).join("")+`<button class="fab" data-a="sheet" data-id="nd::${f.id}" aria-label="Nouveau paquet">${ic("plus")}</button>`;
+}
+function cardLabel(c){
+  if(c.frozen)return["Gelée","fz"];
+  if(!c.reps)return["Nouvelle","nw"];
+  if(c.due<=today())return["Aujourd’hui","on"];
+  const d=c.due-today();return[d==1?"Demain":`Dans ${d} jours`,""];
+}
+function listHTML(){
+  const words=norm(search).split(/\s+/).filter(Boolean),t0=today();
+  const rank=c=>c.frozen?2:(c.due<=t0||!c.reps?0:1);
+  const cs=cardsOf(N.id).filter(c=>{const s=norm(plain(c.q)+" "+plain(c.a||""));return words.every(w=>s.includes(w))})
+    .sort((a,b)=>rank(a)-rank(b)||(rank(a)==0?(b.t||0)-(a.t||0):a.due-b.due));
+  if(!cs.length)return `<p class="empty">${search?"Aucune carte trouvée.":"Aucune carte pour l’instant."}</p>`;
+  return cs.map(c=>{
+    const[l,k]=cardLabel(c),im=safeImg(c.img);
+    return `<div class="kc"><div class="kh"><span class="st ${k}">${ic("grad")}${l}</span><button class="ib" data-a="sheet" data-id="cm:${c.id}" aria-label="Menu">${ic("dots")}</button></div><div class="kq">${rich(c.q,false)}</div>${im?`<img class="cimg" src="${im}" alt="">`:""}${c.a?`<div class="ka">${rich(c.a,false)}</div>`:""}</div>`;
+  }).join("");
+}
+function vDeck(){
+  const d=byId("decks",N.id);if(!d){N.v="home";return vHome()}
+  const f=folderOf(d),all=cardsOf(d.id),cs=all.filter(c=>!c.frozen),due=cs.filter(isDue);
+  const nw=due.filter(c=>!c.reps).length,mast=due.filter(isMast).length,prog=due.length-nw-mast;
+  const tm=cs.filter(isMast).length,tn=cs.filter(c=>!c.reps).length,tp=cs.length-tm-tn,tf=all.length-cs.length,tot=all.length||1;
+  const np=S.pre.filter(p=>p.deck==d.id).length;
+  return `<div class="hdr"><button class="ib" data-a="back" aria-label="Retour">${ic("back")}</button><span class="sp"></span><button class="ib" data-a="sheet" data-id="dm:${d.id}" aria-label="Plus">${ic("dots")}</button></div>`
+  +`<div class="dtitle">${esc(d.name)}</div>`
+  +`<div class="dcard"><div class="big">${due.length}</div><div class="sub2">cartes pour aujourd’hui</div><div class="three"><div><b style="color:var(--mute)">${ic("plus")}${nw}</b><span>À étudier</span></div><div><b style="color:var(--prog)">${ic("clock")}${prog}</b><span>En cours</span></div><div><b style="color:var(--good)">${ic("grad")}${mast}</b><span>Maîtrisées</span></div></div><button class="btn3 wide" data-a="study"${cs.length?"":" disabled"}>${due.length?"Étudier des cartes":"Tout réviser"}</button></div>`
+  +(np?`<div class="banner" data-a="gopre"><span>${plural(np,"pré-carte")} à transformer en cartes</span>${ic("back").replace('<path d="M19 12H5M11 6l-6 6 6 6"/>','<path d="M5 12h14M13 6l6 6-6 6"/>')}</div>`:"")
+  +`<div class="sech">Cartes du paquet (${all.length})</div><div class="pbar big"><i style="width:${100*tm/tot}%"></i><i class="b" style="width:${100*tp/tot}%"></i><i style="width:${100*tn/tot}%;background:var(--cell2)"></i><i style="width:${100*tf/tot}%;background:var(--bad)"></i></div>`
+  +`<div class="legend"><span><i style="background:var(--good)"></i>${tm} Maîtrisées</span><span><i style="background:var(--prog)"></i>${tp} En cours</span><span><i style="background:var(--cell2)"></i>${tn} À étudier</span><span><i style="background:var(--bad)"></i>${tf} Gelées</span></div>`
+  +`<div class="srch">${ic("search")}<input id="srch" placeholder="Rechercher un mot ou une date" value="${esc(search)}"></div><div id="klist">${listHTML()}</div>`
+  +`<button class="pill" data-a="goadd">Ajouter des cartes</button>`;
+}
+function vAdd(){
+  const d=byId("decks",N.id);if(!d){N.v="home";return vHome()}
+  const u=safeImg(imgDraft);
+  return `<div class="hdr"><button class="ib" data-a="addback" aria-label="Retour">${ic("back")}</button><b class="ht">${editCard?"Modifier la carte":"Ajouter des cartes"}</b><button class="ok" data-a="addsave" aria-label="Enregistrer">${ic("check")}</button></div>`
+  +`<div class="lbl">Recto</div><div id="rf" class="fld" contenteditable="true" data-ph="Saisis le texte ici">${richEd(dq)}</div>`
+  +`<div class="lbl">Verso</div><div id="vf" class="fld" contenteditable="true" data-ph="Saisis le texte ici">${richEd(da)}</div>`
+  +`<p class="fine" style="margin:14px 8px">Pour créer un texte à trous : sélectionne un mot dans le recto, puis touche le bouton en pointillés. Retouche-le pour le réafficher.</p>`
+  +(u?`<div style="text-align:center"><img class="thumb" src="${u}" alt="" style="margin:0 auto 8px"><button class="ghost sm" data-a="rimg">Retirer l’image</button></div>`:"")
+  +(editCard?"":`<div class="trow"><span>${ic("swap").replace("<svg","<svg style=\"vertical-align:-6px;margin-right:14px\"")}Cartes inversées</span><button class="tgl${revTog?" on":""}" data-a="revtog" aria-label="Cartes inversées"></button></div>`)
+  +`<div id="tbar"><div class="pop" id="pop">${TC.map(c=>`<button class="sw" style="background:${c}" data-keep data-a="colset" data-id="${c.slice(1)}" aria-label="Couleur"></button>`).join("")}<button class="sw x" data-keep data-a="colset" data-id="none" aria-label="Sans couleur">×</button></div><button class="ib" data-keep data-a="hidebtn" aria-label="Cacher la sélection">${ic("cloze")}</button><button class="ib" data-keep data-a="colbtn" aria-label="Couleur du texte">${ic("color")}</button>${ASSETS?`<label class="ib" aria-label="Ajouter une image">${ic("image")}<input type="file" id="pimg" accept="image/*" hidden></label>`:""}<button class="ib" data-keep data-a="sheet" data-id="imp" aria-label="Importer des fiches">${ic("imp")}</button></div>`;
+}
+function vPre(){
+  const d=byId("decks",N.id);if(!d){N.v="home";return vHome()}
+  const back=`<div class="hdr"><button class="ib" data-a="${peId?"pecancel":"prback"}" aria-label="Retour">${ic("back")}</button><b class="ht">${peId?"Créer les trous":"Pré-cartes"}</b><span style="width:42px"></span></div>`;
+  if(peId&&peTok){
+    const p=byId("pre",peId);
+    if(p)return back+`<p class="fine" style="margin:0 8px 10px">Touche les mots à cacher. Touche un mot caché pour le réafficher.</p><div class="edbox" id="edbox" style="--c:${p.color||"var(--prog)"}">${edHTML()}</div>${peNote?`<p class="msg">${esc(peNote)}</p>`:""}<button class="btn3 wide" data-a="pcreate">Créer la carte</button>`;
+  }
+  const sorted=S.pre.filter(p=>p.deck==N.id).sort((a,b)=>a.order-b.order);
+  let h=back;
+  if(!sorted.length)return h+`<p class="empty">Aucune pré-carte. Dans « Ajouter des cartes », touche le bouton d’import pour charger une fiche.</p>`;
+  h+=`<p class="fine" style="margin:0 8px 12px">Fusionne ou sépare les pré-cartes, puis touche « Créer les trous » pour choisir les mots à cacher.</p>`;
+  sorted.forEach((p,i)=>{
+    if(i>0)h+=`<div class="mergeRow"><button class="ghost sm" data-a="merge" data-id="${sorted[i-1].id}">Fusionner les deux ↕</button></div>`;
+    h+=splitId==p.id?vSplit(p):`<div class="pre" style="--c:${p.color||"var(--prog)"}"><div class="ptxt">${rich(p.text,false)}</div><div class="row3"><button class="ghost" data-a="pedit" data-id="${p.id}">Créer les trous</button><button class="ghost" data-a="psplit" data-id="${p.id}">Séparer</button><button class="ghost${armed==p.id?" red":""}" data-a="pdel" data-id="${p.id}">${armed==p.id?"Confirmer":"Supprimer"}</button></div></div>`;
+  });
+  return h;
+}
+function vSplit(p){
+  const L=p.text.split("\n");
+  return `<div class="pre" style="--c:${p.color||"var(--prog)"}">`+L.map((l,i)=>`<div class="sl">${rich(l,false)||"&nbsp;"}</div>`+(i<L.length-1?`<button class="cut" data-a="cut" data-id="${p.id}:${i}">✂ Couper ici</button>`:"")).join("")+`<div class="row3"><button class="ghost" data-a="pauto" data-id="${p.id}">Par sous-partie</button><button class="ghost" data-a="psplitEnd">Terminer</button></div></div>`;
+}
+function vStudy(){
+  const sd=byId("decks",sdk);
+  queue=queue.filter(id=>byId("cards",id));
+  const pct=sessTotal?Math.round(100*sessDone/sessTotal):100;
+  let h=`<div class="stTop"><button class="ib" data-a="stop" aria-label="Quitter">${ic("back").replace('<path d="M19 12H5M11 6l-6 6 6 6"/>','<path d="M6 6l12 12M18 6L6 18"/>')}</button><div class="bar"><i style="width:${pct}%"></i></div><span>${sessDone}/${sessTotal}</span></div>`;
+  if(!queue.length)return h+`<div class="done"><h2>Bravo, c’est terminé</h2><p>Les cartes réussies reviendront à intervalles de plus en plus longs.</p><button class="btn3 wide" data-a="stop">Retour</button></div>`;
+  const c=byId("cards",queue[0]),cz=c.k=="c",im=safeImg(c.img),f=folderOf(byId("decks",c.deck)||sd);
+  const front=rich(c.q,true),back=cz?rich(c.q,false)+(c.a?`<div class="note">${rich(c.a,false)}</div>`:""):rich(c.a,false);
+  const long=(c.q+(c.a||"")).length>140;
+  h+=`<div class="card" style="--fc:${c.color||colOf(f)}" data-a="flip" tabindex="0"><small>${flipped?"Réponse":(cz?"Texte à trous":"Question")}</small>${im?`<img class="cimg" src="${im}" alt="">`:""}<div class="txt${long?" long":""}">${flipped?back:front}</div><span class="hint">${flipped?"Espace pour revenir":"Touche la carte (ou Espace) pour la retourner"}</span></div>`;
+  if(flipped)h+=`<div class="grades">${GR.map(([g,l])=>`<button class="g g-${g}" data-a="${g}"><b>${l}</b><span>${lab(nextDue(c,g).d)}</span></button>`).join("")}</div>`;
+  return h;
+}
+/* ---------- feuilles ---------- */
+function mi(icon,label,a,id,cls){return `<button class="mi ${cls||""}" ${a?`data-a="${a}" data-id="${id||""}"`:""}>${ic(icon)}<span>${label}</span></button>`}
+function vImpSheet(){
+  let h=`<p class="fine">Formats : .html, .txt, .md (chaque encadré ou section devient une pré-carte) ; .csv et .json (cartes question/réponse importées directement).</p><label class="fl"><input type="file" id="pf" accept=".txt,.md,.csv,.json,.html,.htm"></label>`;
+  if(impSrc)h+=`<p class="fine">Fichier choisi : ${esc(impSrc.name)}</p>`;
+  h+=`<textarea id="pt" class="inp" rows="3" placeholder="Ou colle le texte ici" style="border-radius:22px"></textarea><button class="btn3 wide" data-a="analyse">Analyser</button>`;
+  if(impRes){
+    const n=impRes.items.length,u=impRes.kind=="c"?"carte":"pré-carte";
+    h+=`<p class="fine" style="margin-top:10px">${plural(n,u)} trouvée${n>1?"s":""}${impRes.dups?`, ${impRes.dups} déjà présente${impRes.dups>1?"s":""}`:""}.</p>`;
+    if(n)h+=`<button class="btn3 wide" data-a="doimp">${impRes.kind=="c"?"Importer":"Créer"} ${plural(n,u)}</button>`;
+  }
+  return h;
+}
+function destList(kind,id){
+  const ex=kind=="d"?new Set(subtree(id)):new Set();
+  let h="";
+  if(kind=="d")h+=mi("folder","Aucun dossier","mvto","r");
+  if(kind=="d")S.folders.slice().sort(sortN).forEach(f=>{h+=mi("folder",esc(f.name),"mvto","f:"+f.id)});
+  const walk=(parent,folder,depth)=>{
+    S.decks.filter(d=>(parent?d.parent==parent:(!d.parent&&(d.folder||"")==(folder||"")))).sort(sortN).forEach(d=>{
+      if(ex.has(d.id))return;
+      h+=`<button class="mi ind" style="--d:${depth}" data-a="mvto" data-id="d:${d.id}">${ic("grad")}<span>${esc(d.name)}</span></button>`;
+      walk(d.id,null,depth+1);
+    });
+  };
+  if(kind=="d"){walk(null,"",0);S.folders.slice().sort(sortN).forEach(f=>walk(null,f.id,0))}
+  else{walk(null,"",0);S.folders.slice().sort(sortN).forEach(f=>{h+=`<p class="fine" style="margin:12px 6px 6px">${esc(f.name)}</p>`;walk(null,f.id,0)})}
+  return h||`<p class="empty">Aucune destination.</p>`;
+}
+function vSheet(){
+  if(!sheet)return "";
+  const t=sheet.t;let b="";
+  if(t=="nf"){
+    const col=sheet.color||FC[0];
+    b=`<input id="sn" class="inp" placeholder="Nom du dossier" value="${esc(sheet.name||"")}"><p class="lbl" style="margin:0 8px 12px">Icône et couleur</p><div class="swr"><div class="ico0">${ic("folder")}</div><span class="vr"></span>${FC.map(c=>`<button class="swc${c==col?" on":""}" style="--c:${c}" data-a="scol" data-id="${c.slice(1)}" aria-label="Couleur"></button>`).join("")}</div><button class="btn3 wide" data-a="sheetok">${sheet.x?"Enregistrer":"Créer"}</button>`;
+  }else if(t=="nd"){const pd=sheet.x?byId("decks",sheet.x):null;b=(pd?`<p class="t" style="color:var(--mute)">Sous-paquet pour <b style="color:var(--ink);font-weight:500">${esc(pd.name)}</b></p>`:`<p class="t">Créer un nouveau paquet</p>`)+`<input id="sn" class="inp" placeholder="Nom du paquet"><button class="btn3 wide" data-a="sheetok">${pd?"Créer un sous-paquet":"Créer nouveau paquet"}</button>`}
+  else if(t=="rn"){const d=byId("decks",sheet.x);b=`<input id="sn" class="inp" placeholder="Nom du paquet" value="${esc(d?d.name:"")}"><button class="btn3 wide" data-a="sheetok">Enregistrer</button>`}
+  else if(t=="mv")b=`<p class="t">Déplacer vers…</p>`+destList(sheet.x,sheet.y);
+  else if(t=="cf"){
+    let msg="";
+    if(sheet.x=="d"){const d=byId("decks",sheet.y),n=subtree(sheet.y).length-1;msg=`Supprimer « ${esc(d?d.name:"")} »${n?` et ses ${plural(n,"sous-paquet")}`:""} ? Toutes les cartes qu’ils contiennent seront supprimées.`}
+    else if(sheet.x=="f"){const f=byId("folders",sheet.y);msg=`Supprimer le dossier « ${esc(f?f.name:"")} » avec tous ses paquets et leurs cartes ?`}
+    else msg="Supprimer cette carte ?";
+    b=`<p class="t">${msg}</p><button class="btn3 wide" style="background:var(--bad);color:#fff;box-shadow:0 5px 0 #8f2a33" data-a="cfok">Supprimer</button><button class="mi" style="justify-content:center;margin-top:12px" data-a="closesheet"><span>Annuler</span></button>`;
+  }else if(t=="cm"){
+    const c=byId("cards",sheet.x);
+    b=mi("cir","Sélectionner","",0,"off")+mi("pencil","Modifier","cmedit",c&&c.id)+mi("pause",c&&c.frozen?"Dégeler":"Geler","cmfreeze",c&&c.id)+mi("move","Déplacer","cmmove",c&&c.id)+mi("swap","Inverser","",0,"off")+mi("copy","Dupliquer","cmdup",c&&c.id)+mi("hist","Histoire de l’apprentissage","",0,"off")+mi("trash","Supprimer","cmdel",c&&c.id,"red");
+  }else if(t=="dm")b=mi("pencil","Renommer","sheet","rn:"+sheet.x)+mi("trash","Supprimer","sheet","cf:d:"+sheet.x,"red");
+  else if(t=="fm")b=mi("pencil","Modifier","sheet","nf:"+sheet.x)+mi("trash","Supprimer le dossier","sheet","cf:f:"+sheet.x,"red");
+  else if(t=="imp")b=vImpSheet();
+  else if(t=="src")b=`<p class="t">Code source de l’application</p><p class="fine">Copie ce fichier complet pour le garder ou le modifier. Pour republier une version modifiée, colle-le dans une conversation avec moi.</p><textarea id="srcbox" class="inp" rows="9" readonly spellcheck="false" style="font:12px/1.4 ui-monospace,Menlo,monospace;border-radius:18px">${esc(SRC)}</textarea><button class="btn3 wide" data-a="srccopy">Copier le code</button>`;
+  return `<div class="ov" data-a="closesheet"></div><div class="sheet" role="dialog"><div class="sx"><button class="ib" data-a="closesheet" aria-label="Fermer">${ic("back").replace('<path d="M19 12H5M11 6l-6 6 6 6"/>','<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>${b}</div>`;
+}
+function render(){
+  dirty=false;
+  $("#main").innerHTML=study?vStudy():N.v=="home"?vHome():N.v=="folder"?vFolder():N.v=="deck"?vDeck():N.v=="add"?vAdd():vPre();
+  $("#sheetbox").innerHTML=vSheet();
+  document.body.classList.toggle("studying",study);
+  if(sheet&&justOpened){justOpened=false;const i=$("#sn");if(i)setTimeout(()=>i.focus(),60)}
+  stat();place();
+}
+function place(){
+  const v=window.visualViewport;if(!v)return;
+  const off=Math.max(0,window.innerHeight-v.height-v.offsetTop)+"px";
+  const b=$("#tbar"),s=$(".sheet");if(b)b.style.bottom=off;if(s)s.style.bottom=off;
+}
+/* ---------- import ---------- */
+function parseCSV(t){
+  const cards=[];let skipped=0;
+  t.split(/\r?\n/).forEach(l=>{
+    if(!l.trim())return;
+    const d=l.includes(";")?";":l.includes("\t")?"\t":",";
+    const p=l.split(d).map(x=>x.trim().replace(/^"|"$/g,""));
+    if(p.length<2||!p[0]||!p[1]||/^(question|recto|front)$/i.test(p[0])){skipped++;return}
+    cards.push({q:p[0],a:p[1]});
+  });
+  return{cards,skipped};
+}
+function parseJSON(t){
+  let o=JSON.parse(t);if(!Array.isArray(o))o=o.cards||[];
+  const cards=[];let skipped=0;
+  o.forEach(x=>{
+    if(!x||typeof x!="object"){skipped++;return}
+    const q=x.q||x.question||x.recto||x.front,a=x.a||x.answer||x.reponse||x["réponse"]||x.verso||x.back,tx=x.texte||x.text;
+    if(q&&a)cards.push({q:String(q),a:String(a)});
+    else if(tx&&hasK(String(tx)))cards.push({k:"c",q:String(tx),a:""});
+    else skipped++;
+  });
+  return{cards,skipped};
+}
+function parseTextBlocks(t){
+  const lines=t.split(/\r?\n/).map(l=>l.replace(/^\s*[-*+]\s+/,"• ").replace(/^\s*#{3,6}\s+/,"## ").replace(/\*\*([^*]+)\*\*|__([^_]+)__/g,(m,a,b)=>a||b));
+  const lv=l=>/^# /.test(l)?1:/^## /.test(l)?2:0,cnt=n=>lines.filter(l=>lv(l)==n).length;
+  const min=cnt(1)>=2?1:cnt(2)>=1?2:cnt(1)?1:9;
+  const blocks=[];let cur=[];
+  const flush=()=>{const ls=cur.map(l=>l.trim()).filter(Boolean);if(ls.length>1||(ls.length&&!lv(ls[0])))blocks.push({text:ls.join("\n"),color:null});cur=[]};
+  lines.forEach(l=>{if(min<9){if(lv(l)==min)flush();cur.push(l)}else{if(!l.trim())flush();else cur.push(l)}});
+  flush();
+  return{blocks,skipped:0};
+}
+function hexOf(v,cx){
+  if(!v)return null;
+  cx.fillStyle="#000";cx.fillStyle=v;let c=cx.fillStyle;
+  if(c[0]!="#"){const m=c.match(/[\d.]+/g);if(!m||m.length<3)return null;if(m[3]!==undefined&&+m[3]<.5)return null;c="#"+m.slice(0,3).map(n=>(+n|0).toString(16).padStart(2,"0")).join("")}
+  const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
+  return Math.max(r,g,b)-Math.min(r,g,b)>=50?c:null;
+}
+const BLK=/^(p|div|ul|ol|table|tr|section|article|blockquote|dt|dd|pre|header|footer|details|summary|body|main|aside)$/;
+function walk(n,x){
+  const r=walk0(n,x);
+  if(n.nodeType==1&&n.nextSibling&&n.nextSibling.nodeType==3&&/^[A-Za-zÀ-ÿ0-9]/.test(n.nextSibling.nodeValue)&&/\S$/.test(r))return r+" ";
+  return r;
+}
+function walk0(n,x){
+  if(n.nodeType==3)return n.nodeValue.replace(/\s+/g," ");
+  if(n.nodeType!=1)return "";
+  const tag=n.tagName.toLowerCase();
+  if(/^(script|style|head|svg|noscript)$/.test(tag))return "";
+  if(tag=="br")return "\n";
+  const inner=Array.from(n.childNodes).map(k=>walk(k,x)).join("");
+  if(tag=="td"||tag=="th")return inner.trim()+"\t";
+  if(/^h[12]$/.test(tag))return "\n# "+inner.trim()+"\n";
+  if(/^h[3-6]$/.test(tag))return "\n## "+inner.trim()+"\n";
+  if(tag=="li")return "\n• "+inner.trim()+"\n";
+  if(BLK.test(tag))return "\n"+inner+"\n";
+  if(tag=="a"||tag=="button"||!inner.trim()||/[\n\t]/.test(inner)||inner.includes("[["))return inner;
+  let c=null;
+  try{
+    if(x.win){
+      const cs=x.win.getComputedStyle(n),ps=n.parentElement?x.win.getComputedStyle(n.parentElement):null;
+      const own=hexOf(cs.color,x.cx),par=ps?hexOf(ps.color,x.cx):null;
+      if(own&&own!=par)c=own;
+      if(!c){const bg=hexOf(cs.backgroundColor,x.cx),pbg=ps?hexOf(ps.backgroundColor,x.cx):null;if(bg&&bg!=pbg)c=bg}
+    }else c=hexOf(n.style&&n.style.color||n.getAttribute("color"),x.cx);
+  }catch(e){}
+  if(!c&&tag=="mark")c="#D98A00";
+  if(!c)return inner;
+  const m=inner.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  return m[1]+"[["+c+"|"+m[2].replace(/\]/g,")")+"]]"+m[3];
+}
+function loadDoc(html){
+  return new Promise(res=>{
+    let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+    try{
+      const f=document.createElement("iframe");
+      f.setAttribute("sandbox","allow-same-origin");
+      f.style.cssText="position:fixed;left:-9999px;top:0;width:800px;height:600px;border:0;visibility:hidden";
+      f.onload=()=>{try{fin({doc:f.contentDocument,win:f.contentWindow,f})}catch(e){fin(null)}};
+      f.srcdoc=html;document.body.appendChild(f);setTimeout(()=>fin(null),3000);
+    }catch(e){fin(null)}
+  });
+}
+function cleanBlock(t){return t.split("\n").map(l=>l.replace(/\t+$/,"").replace(/\t+/g," : ").replace(/[ ]+/g," ").trim()).filter(Boolean).join("\n")}
+async function parseHTML(html){
+  const cx=document.createElement("canvas").getContext("2d");
+  const L=await loadDoc(html),x={win:L&&L.win,cx};
+  const doc=L?L.doc:new DOMParser().parseFromString(html,"text/html");
+  if(L)doc.documentElement.setAttribute("data-theme","light");
+  let root=doc.querySelector("main")||doc.body;
+  const isB=e=>/^(section|div|article|aside|ul|ol|table|blockquote|details)$/i.test(e.tagName)&&e.textContent.trim();
+  let els=Array.from(root.children).filter(isB);
+  if(els.length<2&&root.children.length==1&&root.children[0].children.length){root=root.children[0];els=Array.from(root.children).filter(isB)}
+  const blocks=[];
+  els.forEach(el=>{
+    const text=cleanBlock(walk(el,x));if(!text)return;
+    let color=null;
+    if(x.win){try{const h=el.querySelector("h1,h2,h3");color=hexOf(x.win.getComputedStyle(h||el).color,cx)||hexOf(x.win.getComputedStyle(el).borderLeftColor,cx)}catch(e){}}
+    blocks.push({text,color});
+  });
+  if(L&&L.f)L.f.remove();
+  return{blocks,skipped:0};
+}
+async function analyse(){
+  const pt=($("#pt")||{}).value||"";
+  const txt=pt.trim()?pt:(impSrc?impSrc.text:""),name=pt.trim()?"":(impSrc?impSrc.name.toLowerCase():"");
+  if(!txt.trim()){impRes={kind:"b",items:[],skipped:0,dups:0};return}
+  let ext=name.split(".").pop();
+  if(!name){const t=txt.trim();ext=t[0]=="<"?"html":(t[0]=="["||t[0]=="{")&&!hasK(t)?"json":"txt"}
+  let r,kind="b";
+  try{
+    if(ext=="json"){r=parseJSON(txt);kind="c"}
+    else if(ext=="csv"){r=parseCSV(txt);kind="c"}
+    else if(/^html?$/.test(ext))r=await parseHTML(txt);
+    else r=parseTextBlocks(txt);
+  }catch(e){r={items:[]}}
+  let items=r.cards||r.blocks||[];
+  const have=new Set(kind=="c"?S.cards.filter(c=>c.deck==N.id).map(c=>c.q):S.pre.filter(p=>p.deck==N.id).map(p=>p.text)),seen=new Set();let dups=0;
+  items=items.filter(c=>{const k=kind=="c"?c.q:c.text;if(have.has(k)||seen.has(k)){dups++;return false}seen.add(k);return true});
+  impRes={kind,items,skipped:r.skipped||0,dups};
+}
+async function shrink(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,1000/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+  cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+  return new Promise(r=>cv.toBlob(r,"image/jpeg",.82));
+}
+/* ---------- actions ---------- */
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1800)}
+const up=(n,root,cls)=>{while(n&&n!==root){if(n.nodeType==1&&n.classList.contains(cls))return n;n=n.parentNode}return null};
+function unwrap(el){const p=el.parentNode;while(el.firstChild)p.insertBefore(el.firstChild,el);p.removeChild(el)}
+function curRange(){
+  const sel=getSelection();if(!sel||!sel.rangeCount)return null;
+  const r=sel.getRangeAt(0),ed=document.getElementById(lastFld);
+  return ed&&ed.contains(r.commonAncestorContainer)?{r,sel,ed}:null;
+}
+function toggleHid(){
+  const rf=$("#rf"),c=curRange();
+  if(!c||c.ed!==rf){toast("Sélectionne un mot dans le recto.");return}
+  const h=up(c.r.startContainer,rf,"hid");
+  if(h){unwrap(h);dq=ser(rf);return}
+  if(c.r.collapsed){toast("Sélectionne d’abord un mot.");return}
+  const sp=document.createElement("span");sp.className="hid";sp.appendChild(c.r.extractContents());c.r.insertNode(sp);
+  c.sel.removeAllRanges();dq=ser(rf);
+}
+function setColor(hex){
+  const c=curRange();if(!c){toast("Sélectionne d’abord un texte.");return}
+  const withC=n=>{while(n&&n!==c.ed){if(n.nodeType==1&&n.dataset&&n.dataset.c)return n;n=n.parentNode}return null};
+  const ex=withC(c.r.startContainer);
+  if(hex=="none"){if(ex)unwrap(ex)}
+  else if(!c.r.collapsed){
+    const sp=document.createElement("span");sp.className="tc";sp.dataset.c="#"+hex;sp.style.setProperty("--c","#"+hex);
+    sp.appendChild(c.r.extractContents());c.r.insertNode(sp);c.sel.removeAllRanges();
+  }else{toast("Sélectionne d’abord un texte.");return}
+  dq=ser($("#rf"));da=ser($("#vf"));
+}
+async function shrink(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,1000/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+  cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+  return new Promise(r=>cv.toBlob(r,"image/jpeg",.82));
+}
+function deleteDeck(id){
+  subtree(id).forEach(x=>{S.cards.filter(c=>c.deck==x).forEach(c=>rem("cards",c.id));S.pre.filter(p=>p.deck==x).forEach(p=>rem("pre",p.id));rem("decks",x)});
+}
+function moveDeck(id,dest){
+  const d=byId("decks",id);if(!d)return;const o={...d};
+  if(dest=="r"){o.parent="";o.folder=""}
+  else if(dest.startsWith("f:")){o.parent="";o.folder=dest.slice(2)}
+  else{o.parent=dest.slice(2);o.folder=""}
+  put("decks",o);
+}
+const toTop=()=>window.scrollTo(0,0);
+function closeSheet(){sheet=null;impSrc=null;impRes=null}
+function act(a,id){
+  if(a=="hidebtn"){toggleHid();return}
+  if(a=="srccopy"){const t=$("#srcbox");t.focus();t.select();try{navigator.clipboard.writeText(SRC).then(()=>toast("Code copié"),()=>toast("Code sélectionné : copie-le avec Ctrl+C"))}catch(e){toast("Code sélectionné : copie-le avec Ctrl+C")}return}
+  if(a=="colbtn"){$("#pop").classList.toggle("on");return}
+  if(a=="colset"){setColor(id);$("#pop").classList.remove("on");return}
+  if(a=="tw"){const [li,wi]=id.split(".").map(Number),w=peTok[li].w[wi];w.h=!w.h;$("#edbox").innerHTML=edHTML();return}
+  if(a=="analyse"){analyse().then(render);return}
+  if(a=="revtog"){revTog=!revTog;$(".tgl").classList.toggle("on",revTog);return}
+  if(a=="flip")flipped=!flipped;
+  else if(G.includes(a)){
+    const c=byId("cards",queue[0]);if(!c)return;
+    const r=nextDue(c,a);put("cards",{...c,box:r.box,due:today()+r.d,reps:(c.reps||0)+1});
+    const k=String(today()),lg=byId("log",k)||{id:k,day:today(),n:0,ok:0};
+    put("log",{...lg,n:lg.n+1,ok:lg.ok+(a=="again"?0:1)});
+    if(a=="again")queue.push(queue.shift());else{queue.shift();sessDone++}
+    flipped=false;
+  }
+  else if(a=="studyd"){sdk=id;studyFrom="home";setLast(id);startQ(false);if(queue.length){study=true;sessTotal=queue.length;sessDone=0}}
+  else if(a=="study"){sdk=N.id;studyFrom="deck";startQ(!cardsOf(N.id).some(isDue));if(queue.length){study=true;sessTotal=queue.length;sessDone=0}}
+  else if(a=="stop"){study=false;flipped=false;if(studyFrom=="home"){N.v="home"}}
+  else if(a=="home"){N.v="home";N.id=null;toTop()}
+  else if(a=="openf"){
+    N.v="folder";N.id=id;toTop();
+    if(!rootDecks(id).length){sheet={t:"nd",x:"",y:id};justOpened=true}
+  }
+  else if(a=="opend"){N.v="deck";N.id=id;search="";setLast(id);toTop()}
+  else if(a=="back"){
+    const d=byId("decks",N.id);
+    if(d&&d.parent){N.v="deck";N.id=d.parent}
+    else if(d&&d.folder&&byId("folders",d.folder)){N.v="folder";N.id=d.folder}
+    else{N.v="home";N.id=null}
+    toTop();
+  }
+  else if(a=="tog"){exp.has(id)?exp.delete(id):exp.add(id)}
+  else if(a=="goadd"){editCard=null;dq="";da="";imgDraft="";revTog=false;lastFld="rf";N.v="add";toTop()}
+  else if(a=="addback"){editCard=null;dq="";da="";imgDraft="";N.v="deck";toTop()}
+  else if(a=="gopre"){N.v="pre";peId=null;peTok=null;splitId=null;toTop()}
+  else if(a=="prback"){N.v="deck";toTop()}
+  else if(a=="addsave"){
+    const rt=ser($("#rf")).trim(),vt=ser($("#vf")).trim(),cz=hasK(rt);
+    if(!rt){toast("Ajoute du texte au recto.");return}
+    if(!cz&&!vt){toast("Ajoute le verso, ou cache des mots du recto.");return}
+    if(editCard){
+      const e=byId("cards",editCard);
+      if(e){const o={...e,q:rt,a:vt};if(cz)o.k="c";else delete o.k;if(imgDraft)o.img=imgDraft;else delete o.img;put("cards",o)}
+      editCard=null;dq="";da="";imgDraft="";N.v="deck";toTop();
+    }else{
+      const base={deck:N.id,box:1,due:today()},now=Date.now();
+      const c={...base,id:uid(),q:rt,a:vt,t:now};if(cz)c.k="c";if(imgDraft)c.img=imgDraft;put("cards",c);
+      if(revTog&&!cz)put("cards",{...base,id:uid(),q:vt,a:rt,t:now+1});
+      dq="";da="";imgDraft="";toast("Carte ajoutée");
+    }
+  }
+  else if(a=="rimg")imgDraft="";
+  else if(a=="sheet"){
+    const [t,x,y]=id.split(":");sheet={t,x,y};justOpened=true;
+    if(t=="nf"&&x){const f=byId("folders",x);sheet.name=f.name;sheet.color=colOf(f)}
+    if(t=="imp"){impSrc=null;impRes=null}
+  }
+  else if(a=="closesheet")closeSheet();
+  else if(a=="scol"){const n=$("#sn");sheet.name=n?n.value:sheet.name;sheet.color="#"+id}
+  else if(a=="sheetok"){
+    const n=($("#sn")||{}).value;const name=(n||"").trim();if(!name)return;
+    if(sheet.t=="nf"){
+      if(sheet.x)put("folders",{...byId("folders",sheet.x),name,color:sheet.color||FC[0]});
+      else put("folders",{id:uid(),name,color:sheet.color||FC[S.folders.length%FC.length]});
+    }else if(sheet.t=="nd"){
+      const d={id:uid(),name,folder:sheet.y||"",parent:sheet.x||""};put("decks",d);
+      if(sheet.x)exp.add(sheet.x);
+    }else if(sheet.t=="rn"){const d=byId("decks",sheet.x);if(d)put("decks",{...d,name})}
+    closeSheet();
+  }
+  else if(a=="mvto"){
+    if(sheet.x=="d")moveDeck(sheet.y,id);
+    else{const c=byId("cards",sheet.y);if(c&&id.startsWith("d:"))put("cards",{...c,deck:id.slice(2)})}
+    closeSheet();
+  }
+  else if(a=="cfok"){
+    const x=sheet.x,y=sheet.y;
+    if(x=="d"){const d=byId("decks",y);deleteDeck(y);if(N.id==y||subtree(y).includes(N.id)){if(d&&d.parent){N.v="deck";N.id=d.parent}else if(d&&d.folder){N.v="folder";N.id=d.folder}else{N.v="home";N.id=null}}}
+    else if(x=="f"){rootDecks(y).forEach(d=>deleteDeck(d.id));rem("folders",y);N.v="home";N.id=null}
+    else if(x=="c")rem("cards",y);
+    closeSheet();
+  }
+  else if(a=="cmedit"){const c=byId("cards",id);if(c){editCard=id;dq=c.q;da=c.a||"";imgDraft=c.img||"";lastFld="rf";N.v="add";N.id=c.deck;closeSheet();toTop()}}
+  else if(a=="cmfreeze"){const c=byId("cards",id);if(c){const o={...c};if(c.frozen)delete o.frozen;else o.frozen=true;put("cards",o)}closeSheet()}
+  else if(a=="cmdup"){const c=byId("cards",id);if(c){put("cards",{...c,id:uid(),box:1,due:today(),reps:0,t:Date.now()});toast("Carte dupliquée")}closeSheet()}
+  else if(a=="cmmove"){sheet={t:"mv",x:"c",y:id}}
+  else if(a=="cmdel"){sheet={t:"cf",x:"c",y:id}}
+  else if(a=="doimp"&&impRes){
+    if(impRes.kind=="c"){impRes.items.forEach((c,i)=>{const o={id:uid(),deck:N.id,q:c.q,a:c.a||"",box:1,due:today(),t:Date.now()+i};if(c.k)o.k=c.k;put("cards",o)});toast("Cartes importées");N.v="deck"}
+    else{
+      let o=Math.max(0,...S.pre.filter(p=>p.deck==N.id).map(p=>p.order||0));
+      impRes.items.forEach(b=>{o+=1000;const p={id:uid(),deck:N.id,text:b.text,order:o,t:Date.now()};if(b.color)p.color=b.color;put("pre",p)});
+      N.v="pre";peId=null;peTok=null;
+    }
+    closeSheet();toTop();
+  }
+  else if(a=="pedit"){const p=byId("pre",id);peId=id;peTok=tokenize(p.text);peNote="";splitId=null;toTop()}
+  else if(a=="pecancel"){peId=null;peTok=null;peNote=""}
+  else if(a=="pcreate"){
+    const q=serialize(peTok);
+    if(!hasK(q)){peNote="Touche au moins un mot à cacher.";render();return}
+    const p=byId("pre",peId),c={id:uid(),deck:N.id,k:"c",q,a:"",box:1,due:today(),t:Date.now()};
+    if(p&&p.color)c.color=p.color;
+    put("cards",c);if(p)rem("pre",peId);peId=null;peTok=null;peNote="";
+  }
+  else if(a=="pdel"){if(armed==id){rem("pre",id);armed=null}else armed=id}
+  else if(a=="merge")mergeWithNext(id);
+  else if(a=="psplit")splitId=id;
+  else if(a=="psplitEnd")splitId=null;
+  else if(a=="cut"){
+    const [pid,i]=id.split(":"),p=byId("pre",pid),L=p.text.split("\n"),k=+i;
+    const A=L.slice(0,k+1).join("\n"),B=L.slice(k+1).join("\n");
+    if(A.trim()&&B.trim())splitInto(p,[A,B]);
+    splitId=null;
+  }
+  else if(a=="pauto"){const p=byId("pre",id),parts=splitParts(p.text);if(parts.length>1)splitInto(p,parts);splitId=null}
+  if(a!="pdel")armed=null;
+  render();
+}
+/* ---------- événements ---------- */
+let sw=null,dragged=false;const SWW=176;
+document.addEventListener("click",e=>{
+  if(dragged){dragged=false;return}
+  const oc=e.target.closest("[data-swipe].open");
+  if(oc){oc.classList.remove("open");oc.style.transform="";return}
+  const t=e.target.closest("[data-a]");if(!t)return;
+  act(t.dataset.a,t.dataset.id);
+});
+document.addEventListener("pointerdown",e=>{
+  const c=e.target.closest("[data-swipe]");
+  if(!e.target.closest(".swacts"))document.querySelectorAll("[data-swipe].open").forEach(x=>{if(x!==c){x.style.transform="";x.classList.remove("open")}});
+  dragged=false;
+  if(c)sw={c,x:e.clientX,y:e.clientY,open:c.classList.contains("open"),on:false,cur:0};
+});
+document.addEventListener("pointermove",e=>{
+  if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){sw.on=true;sw.c.style.transition="none"}else return}
+  sw.cur=Math.max(-SWW-16,Math.min(0,(sw.open?-SWW:0)+dx));
+  sw.c.style.transform=`translateX(${sw.cur}px)`;dragged=true;
+});
+function swEnd(){
+  if(!sw)return;const c=sw.c;
+  if(sw.on){c.style.transition="";if(sw.cur<-SWW/2){c.style.transform=`translateX(${-SWW}px)`;c.classList.add("open")}else{c.style.transform="";c.classList.remove("open")}setTimeout(()=>{dragged=false},60)}
+  sw=null;
+}
+document.addEventListener("pointerup",swEnd);document.addEventListener("pointercancel",swEnd);
+document.addEventListener("mousedown",e=>{if(e.target.closest("[data-keep]"))e.preventDefault()});
+document.addEventListener("focusin",e=>{if(e.target.id=="rf"||e.target.id=="vf")lastFld=e.target.id});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id=="rf")dq=ser(t);else if(t.id=="vf")da=ser(t);
+  else if(t.id=="srch"){search=t.value;const k=$("#klist");if(k)k.innerHTML=listHTML()}
+});
+document.addEventListener("paste",e=>{
+  const t=e.target;if(t&&(t.id=="rf"||t.id=="vf")){e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData("text/plain");document.execCommand("insertText",false,s)}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id=="pf"&&t.files[0]){const f=t.files[0];f.text().then(x=>{impSrc={name:f.name,text:x};impRes=null;render()})}
+  else if(t.id=="pimg"&&t.files[0]&&ASSETS){
+    toast("Envoi de l’image…");
+    shrink(t.files[0]).then(b=>ASSETS.upload(b)).then(r=>{imgDraft=r.id;dq=ser($("#rf"));da=ser($("#vf"));render();toast("Image ajoutée")}).catch(()=>toast("L’image n’a pas pu être envoyée."));
+  }
+});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(dirty&&!typing()&&!sheet&&N.v!="add")render()},60));
+document.addEventListener("keydown",e=>{
+  if(e.key=="Enter"&&e.target.id=="sn"){e.preventDefault();act("sheetok");return}
+  if(e.key=="Escape"&&sheet){closeSheet();render();return}
+  if(e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(study&&queue.length){
+    if(e.key==" "||e.key=="Enter"){e.preventDefault();act("flip")}
+    else if(flipped&&/^[1-4]$/.test(e.key))act(G[+e.key-1]);
+  }else if(e.key=="Enter"&&e.target.dataset&&e.target.dataset.a)act(e.target.dataset.a,e.target.dataset.id);
+});
+if(window.visualViewport){visualViewport.addEventListener("resize",place);visualViewport.addEventListener("scroll",place)}
+render();init();
+</script>
+</body>
+</html>

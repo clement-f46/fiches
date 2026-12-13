@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiches compositeurs</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf8f5;--card:#fff;--ink:#2a2622;--mute:#7a736b;--line:#ebe6df;--chip:#f3efe9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1917;--card:#252220;--ink:#f0ebe4;--mute:#a39b91;--line:#38342f;--chip:#2f2b28}}
+:root[data-theme="dark"]{--bg:#1b1917;--card:#252220;--ink:#f0ebe4;--mute:#a39b91;--line:#38342f;--chip:#2f2b28}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Georgia,"Times New Roman",serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:1.5rem;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mute);font:.9rem system-ui,sans-serif;margin:0 0 8px}
+.era{font:600 .8rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--a);margin:38px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--a)}
+.pair{margin-top:18px}
+.pl{font:.78rem system-ui,sans-serif;color:var(--mute);margin-bottom:8px}
+.sheet{display:flex;flex-wrap:wrap;gap:16px}
+.card{flex:1 1 300px;max-width:440px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--a);border-radius:14px;padding:22px 22px 16px;display:flex;flex-direction:column}
+.side{font:600 .68rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--a)}
+.card h2{margin:2px 0 0;font-size:1.55rem;font-weight:600;line-height:1.2}
+.id{font:.82rem system-ui,sans-serif;color:var(--mute);margin:3px 0 10px}
+h4{margin:12px 0 3px;font:600 .68rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--a)}
+.card p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chips span{background:var(--chip);font:.78rem system-ui,sans-serif;padding:2px 10px;border-radius:99px}
+.hl{border-left:3px solid var(--a);background:var(--chip);padding:7px 10px;border-radius:0 8px 8px 0}
+.duo .p+.p{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.duo h2{font-size:1.2rem}
+.foot{margin-top:auto;padding-top:14px;font:.72rem system-ui,sans-serif;color:var(--mute)}
+@media print{
+@page{size:A5;margin:0}
+body{background:#fff;color:#000;font-size:10pt}
+.wrap{max-width:none;padding:0}
+h1,.sub,.era,.pl{display:none}
+.pair,.sheet{display:contents;margin:0}
+.card{width:148mm;height:210mm;max-width:none;flex:none;border:0;border-radius:0;padding:11mm 12mm 8mm;break-after:page;background:#fff;color:#000;border-top:5mm solid var(--a)}
+.card h2{font-size:19pt}.duo h2{font-size:14pt}.card p{font-size:9.5pt}.duo p{font-size:8.6pt}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Fiches compositeurs</h1>
+<p class="sub">Format A5 (bristol) · chaque feuille associe deux compositeurs de la même époque, recto et verso.</p>
+<main id="m"></main>
+</div>
+<script>
+const ERAS=[["Moyen Âge","Ve – XVe s.","#8a6d3b"],["Renaissance","≈ 1450 – 1600","#3f7d6b"],["Baroque","1600 – 1750","#a8453a"],["Classique","≈ 1750 – 1820","#2f6fa3"],["Romantisme","≈ 1820 – 1900","#9b4f86"],["XXe siècle","1900 – 1945","#c7842b"],["Contemporain","1945 – aujourd’hui","#4a5568"]];
+// [nom, vie, nationalité, mouvement, événement, œuvres, formes/instruments, adjectifs, apport]
+const C={
+hil:["Hildegarde de Bingen","1098 – 1179","Allemande","Moyen Âge (chant sacré)","Entre au couvent enfant et reçoit des visions mystiques qui nourrissent ses textes et ses mélodies.","Ordo Virtutum (drame liturgique) · Symphonia armonie celestium revelationum · antiennes et hymnes","Chant monodique a cappella, voix de moniales","mystique,ample,lyrique","Rare compositrice du Moyen Âge dont on connaît la musique ; ses mélodies très étendues dépassent le grégorien habituel."],
+mac:["Guillaume de Machaut","v. 1300 – 1377","Français","Ars nova","Clerc et poète de cour, il traverse la peste noire (1348) et la guerre de Cent Ans.","Messe de Nostre Dame · Remède de Fortune · ballades, rondeaux, virelais","Formes fixes (ballade, rondeau, virelai), polyphonie à 3-4 voix","raffiné,rythmique,savant","Première messe polyphonique complète d’un seul auteur ; notation rythmique plus libre de l’Ars nova."],
+jos:["Josquin des Prés","v. 1450 – 1521","Franco-flamand","Renaissance","Carrière en Italie (Milan, chapelle papale) ; ses œuvres sont imprimées par Petrucci et circulent dans toute l’Europe.","Ave Maria… virgo serena · Missa Pange lingua · Mille regretz","Motet, messe, chanson ; 4 voix a cappella","expressif,clair,équilibré","Lie étroitement le texte à la musique ; généralise l’imitation entre les voix."],
+pal:["Palestrina","v. 1525 – 1594","Italien","Renaissance (musique sacrée)","Le concile de Trente exige des textes compréhensibles ; il est maître de chapelle à Saint-Pierre de Rome.","Messe du pape Marcel · Missa Assumpta est Maria · Stabat Mater","Messe et motet a cappella, 4 à 8 voix","pur,serein,limpide","Modèle du contrepoint vocal parfait : dissonances contrôlées, voix fluides. Référence de l’écriture sacrée."],
+bac:["J.-S. Bach","1685 – 1750","Allemand","Baroque","Orphelin jeune, luthérien fervent ; cantor à Leipzig dès 1723, il écrit une cantate par semaine.","Passion selon saint Matthieu · Messe en si mineur · Concertos brandebourgeois · Clavier bien tempéré · Variations Goldberg","Fugue, choral, cantate, suite ; orgue, clavecin, violon","savant,architectural,spirituel","Sommet du contrepoint ; synthèse des styles européens ; il fixe l’harmonie tonale et le tempérament égal."],
+han:["G. F. Haendel","1685 – 1759","Allemand (naturalisé anglais)","Baroque","S’installe à Londres en 1712 ; l’opéra italien perd son public, il se tourne vers l’oratorio.","Le Messie · Water Music · Feux d’artifice royaux · Jules César","Opéra seria, oratorio en anglais, concerto ; chœur et orchestre","grandiose,théâtral,accessible","Invente l’oratorio anglais ; chœurs monumentaux et musique pour un large public."],
+viv:["Antonio Vivaldi","1678 – 1741","Italien (Venise)","Baroque","Prêtre surnommé « le Prêtre roux » ; enseigne à l’Ospedale della Pietà, orphelinat de jeunes musiciennes.","Les Quatre Saisons · Gloria · L’Estro armonico","Concerto soliste, violon, cordes","vif,virtuose,coloré","Fixe le concerto en 3 mouvements (vif-lent-vif) ; musique descriptive, à programme."],
+lul:["J.-B. Lully","1632 – 1687","Franco-italien","Baroque (classicisme français)","Musicien de Louis XIV, il obtient le monopole de l’opéra.","Atys · Armide · Le Bourgeois gentilhomme (avec Molière)","","majestueux,solennel","Crée la tragédie lyrique et l’ouverture à la française."],
+ram:["J.-P. Rameau","1683 – 1764","Français","Baroque","Théoricien : son Traité de l’harmonie paraît en 1722.","Les Indes galantes · Hippolyte et Aricie · Castor et Pollux","","savant,pittoresque","Fonde la théorie de l’harmonie tonale (accords, basse fondamentale)."],
+hay:["Joseph Haydn","1732 – 1809","Autrichien","Classique","30 ans de service chez les princes Esterházy, isolé mais libre d’expérimenter ; succès à Londres.","Symphonies « Surprise », « Londres » · La Création · Quatuors « L’Empereur »","Symphonie, quatuor à cordes, oratorio","spirituel,équilibré,inventif","« Père de la symphonie et du quatuor à cordes » ; installe la forme sonate. Maître de Beethoven."],
+bee:["L. van Beethoven","1770 – 1827","Allemand (Bonn, Vienne)","Classique → Romantisme","Devient sourd dès 1798 (Testament d’Heiligenstadt, 1802) ; marqué par les idéaux de la Révolution.","Symphonies n°3, 5, 6, 9 · Sonates « Clair de lune », « Appassionata » · Pour Élise · Fidelio","Symphonie, sonate pour piano, quatuor ; grand orchestre","puissant,dramatique,héroïque","Ouvre la voie au Romantisme ; élargit l’orchestre, introduit chœur et solistes dans la 9e ; fait de la musique une expression personnelle."],
+moz:["W. A. Mozart","1756 – 1791","Autrichien","Classique","Enfant prodige en tournée européenne ; s’installe à Vienne (1781), meurt à 35 ans.","Les Noces de Figaro · Don Giovanni · La Flûte enchantée · Symphonie n°40 · Requiem","Opéra, concerto, symphonie, musique de chambre ; piano, voix, clarinette","gracieux,lumineux,naturel","Porte à la perfection tous les genres de son temps ; mêle comique et sérieux à l’opéra."],
+glu:["C. W. Gluck","1714 – 1787","Allemand (Vienne, Paris)","Classique (opéra)","À Paris, la querelle des gluckistes et des piccinnistes oppose deux conceptions de l’opéra.","Orphée et Eurydice · Alceste · Iphigénie en Tauride","Opéra","sobre,noble,dramatique","Réforme l’opéra : le drame et le texte priment sur la virtuosité vocale."],
+sch:["Franz Schubert","1797 – 1828","Autrichien","Romantisme","Vit pauvrement à Vienne entouré d’amis (schubertiades) ; meurt à 31 ans.","Le Roi des aulnes · La Truite · Voyage d’hiver · Symphonie « Inachevée » · Ave Maria","Lied (plus de 600), piano, musique de chambre","mélodique,intime,mélancolique","Élève le lied au rang d’art majeur : le piano devient partenaire du poème."],
+cho:["Frédéric Chopin","1810 – 1849","Polonais (vécu en France)","Romantisme","Exilé à Paris après l’insurrection de 1830 ; nostalgie de la Pologne ; tuberculose.","Nocturnes · Polonaises · Ballades · Études · Valses · Préludes","Piano seul exclusivement ; pièces brèves","poétique,nostalgique,virtuose","Renouvelle l’écriture du piano (rubato, harmonies riches) ; crée la ballade instrumentale."],
+ber:["Hector Berlioz","1803 – 1869","Français","Romantisme","Sa passion pour l’actrice Harriet Smithson inspire la Symphonie fantastique (1830).","Symphonie fantastique · Harold en Italie · Roméo et Juliette · Les Troyens · Requiem","Symphonie à programme, grand orchestre, opéra","flamboyant,visionnaire,théâtral","Idée fixe (thème récurrent) ; orchestration moderne (Traité d’orchestration)."],
+lis:["Franz Liszt","1811 – 1886","Hongrois","Romantisme","Pianiste adulé dans toute l’Europe, il devient abbé (1865).","Rhapsodies hongroises · Les Préludes · Sonate en si mineur · Études d’exécution transcendante","Piano, poème symphonique","virtuose,spectaculaire,inspiré","Invente le récital de piano et le poème symphonique ; transformation thématique."],
+wag:["Richard Wagner","1813 – 1883","Allemand","Romantisme","Exilé après la révolution de 1848 ; soutenu par Louis II de Bavière, il fait bâtir Bayreuth (1876).","Le Vaisseau fantôme · Tristan et Isolde · La Tétralogie · Les Maîtres chanteurs · Parsifal","Opéra (« drame musical »), orchestre gigantesque","grandiose,dense,mythologique","« Œuvre d’art totale », leitmotiv, mélodie infinie ; son chromatisme (Tristan) ébranle la tonalité."],
+ver:["Giuseppe Verdi","1813 – 1901","Italien","Romantisme (opéra)","Deuil de sa famille (1838-40) ; son nom devient un cri du Risorgimento (« Viva Verdi »).","Nabucco · Rigoletto · Le Trouvère · La Traviata · Aïda · Otello · Requiem","Opéra, voix, chœur","passionné,dramatique,populaire","Porte l’opéra italien à sa perfection : chœur du peuple, drame psychologique."],
+deb:["Claude Debussy","1862 – 1918","Français","Impressionnisme","L’Exposition universelle de 1889 (gamelan javanais) et le milieu des poètes symbolistes l’influencent.","Prélude à l’après-midi d’un faune · Clair de lune · La Mer · Pelléas et Mélisande · Images","Piano, orchestre","subtil,coloré,fluide,vaporeux","S’éloigne de la tonalité classique (gammes par tons, modes) ; privilégie timbres et couleurs."],
+rav:["Maurice Ravel","1875 – 1937","Français","Impressionnisme / néoclassicisme","Ambulancier pendant la guerre de 1914 ; fasciné par l’Espagne et le jazz.","Boléro · Daphnis et Chloé · Concerto en sol · Gaspard de la nuit · Pavane pour une infante défunte","Piano, orchestre","précis,brillant,élégant","Maître de l’orchestration (Tableaux d’une exposition) ; mêle classicisme, jazz, rythmes espagnols."],
+str:["Igor Stravinsky","1882 – 1971","Russe (français, puis américain)","Modernisme, néoclassicisme","Les Ballets russes de Diaghilev ; scandale du Sacre (1913) ; exil.","L’Oiseau de feu · Petrouchka · Le Sacre du printemps · Pulcinella · Symphonie de psaumes","Ballet, orchestre","rythmique,brutal,caméléon","Libère le rythme (polyrythmie, mesures changeantes) puis invente le néoclassicisme."],
+sho:["Arnold Schönberg","1874 – 1951","Autrichien","Expressionnisme, École de Vienne","Juif, il fuit le nazisme (1933) et s’installe aux États-Unis.","Pierrot lunaire · La Nuit transfigurée · Erwartung · Moïse et Aaron","Sprechgesang (voix parlée-chantée), ensembles de chambre","expressionniste,angoissé,cérébral","Abandonne la tonalité (atonalité) puis invente le dodécaphonisme (1923) ; fonde l’École de Vienne (Berg, Webern)."],
+mes:["Olivier Messiaen","1908 – 1992","Français","Musique du XXe siècle","Prisonnier en 1940, il compose et crée le Quatuor pour la fin du temps au Stalag VIII-A. Foi catholique, passion des oiseaux.","Quatuor pour la fin du temps · Turangalîla-symphonie · Catalogue d’oiseaux · Vingt regards sur l’enfant Jésus","Piano, orgue, orchestre, ondes Martenot","mystique,coloré,extatique","Modes à transpositions limitées, chants d’oiseaux notés, rythmes hindous ; professeur de Boulez et Stockhausen."],
+bou:["Pierre Boulez","1925 – 2016","Français","Sérialisme","Élève de Messiaen ; chef d’orchestre ; fonde l’IRCAM (1977).","Le Marteau sans maître · Pli selon pli · Répons · Structures","Ensembles, voix, électronique","rigoureux,cérébral,éclatant","Sérialisme intégral, « œuvre ouverte », alliance de la musique et de l’informatique (IRCAM)."],
+cag:["John Cage","1912 – 1992","Américain","Musique expérimentale","Il découvre le zen et le Yi King ; ami de Duchamp et de Cunningham.","4′33″ · Sonatas and Interludes · Imaginary Landscape","Piano préparé, percussions, radios","provocateur,libre,expérimental","Introduit le hasard (musique aléatoire) et fait du silence un matériau ; invente le piano préparé."],
+rei:["Steve Reich","né en 1936","Américain","Minimalisme","Études des percussions d’Afrique et de Bali ; travaille sur bande magnétique.","Music for 18 Musicians · Drumming · Different Trains · Clapping Music","Percussions, claviers, bandes","répétitif,hypnotique,pulsé","Procédé du phasing (décalage progressif) ; influence la pop et l’électro."]};
+const P=[[0,"hil","mac"],[1,"jos","pal"],[2,"bac","han"],[2,"viv",["lul","ram"]],[3,"hay","bee"],[3,"moz","glu"],[4,"sch","cho"],[4,"ber","lis"],[4,"wag","ver"],[5,"deb","rav"],[5,"str","sho"],[6,"mes","bou"],[6,"cag","rei"]];
+const nm=x=>Array.isArray(x)?x.map(k=>C[k][0]).join(" & "):C[x][0];
+const person=(c,duo)=>{const [n,v,na,mv,ev,w,pf,ad,ap]=c;
+return `<div class="p"><h2>${n}</h2><div class="id">${v} · ${na} · ${mv}</div><h4>Sa vie</h4><p>${ev}</p><h4>Œuvres majeures</h4><p>${w}</p>${pf?`<h4>Esthétique</h4><p>${pf}</p>`:""}<div class="chips">${ad.split(",").map(a=>`<span>${a}</span>`).join("")}</div><h4>Son apport</h4><p class="${duo?"":"hl"}">${ap}</p></div>`};
+const M=document.getElementById("m");let last=-1,num=0;
+P.forEach(([e,a,b])=>{
+ if(e!=last){last=e;M.insertAdjacentHTML("beforeend",`<div class="era" style="--a:${ERAS[e][2]}">${ERAS[e][0]} · ${ERAS[e][1]}</div>`)}
+ num++;
+ const card=(x,side,other)=>{const duo=Array.isArray(x);const ps=(duo?x:[x]).map(k=>person(C[k],duo)).join("");
+ return `<article class="card ${duo?"duo":""}" style="--a:${ERAS[e][2]}"><div class="side">${ERAS[e][0]} · ${side}</div>${ps}<div class="foot">↔ ${side=="Recto"?"Verso":"Recto"} : ${nm(other)}</div></article>`};
+ M.insertAdjacentHTML("beforeend",`<section class="pair" style="--a:${ERAS[e][2]}"><div class="pl">Feuille ${num} · recto ${nm(a)} / verso ${nm(b)}</div><div class="sheet">${card(a,"Recto",b)}${card(b,"Verso",a)}</div></section>`)});
+</script>
+</body>
+</html>
