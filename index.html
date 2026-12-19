@@ -349,13 +349,15 @@ function pickHero(){
 }
 /* ---------- éditeur de trous (mots cliquables) ---------- */
 function tokenize(md){
-  let hid=0,col=null;
+  let hid=0,col=null,gn=null;
+  md=md.replace(/(\{\{c\d+::[^{}]*?)::[^{}]*?\}\}/g,"$1}}");
   return md.split("\n").map(line=>{
     let k=0;const m=line.match(/^(#{1,2}) /);if(m){k=m[1].length;line=line.slice(m[0].length)}
-    const L={k,w:[]},re=/(\{\{)|(\}\})|\[\[(#[0-9a-fA-F]{3,8})\||(\]\])|(\s+)|([^\s{}\[\]]+|[{}\[\]])/g;let x;
+    const L={k,w:[]},re=/\{\{(?:c(\d+)::)?|(\}\})|\[\[(#[0-9a-fA-F]{3,8})\||(\]\])|(\s+)|([^\s{}\[\]]+|[{}\[\]])/g;let x;
     while((x=re.exec(line))){
-      if(x[1])hid++;else if(x[2])hid=Math.max(0,hid-1);else if(x[3])col=x[3];else if(x[4])col=null;
-      else if(x[5])L.w.push({s:1,t:" "});else L.w.push({t:x[6],c:col,h:hid>0});
+      if(x[0].startsWith("{{")){hid++;gn=x[1]?+x[1]:null}
+      else if(x[2]){hid=Math.max(0,hid-1);if(!hid)gn=null}else if(x[3])col=x[3];else if(x[4])col=null;
+      else if(x[5])L.w.push({s:1,t:" "});else{const o={t:x[6],c:col,h:hid>0};if(hid>0&&gn)o.n=gn;L.w.push(o)}
     }
     return L;
   });
@@ -366,13 +368,13 @@ function serialize(toks){
     const w=L.w;let s="";
     for(let i=0;i<w.length;i++){
       if(!w[i].s&&w[i].h){
-        let j=i,g="";
+        let j=i,g="";const n0=w[i].n;
         while(j<w.length){
-          if(!w[j].s&&w[j].h){g+=wt(w[j]);j++}
-          else if(w[j].s&&w[j+1]&&!w[j+1].s&&w[j+1].h){g+=" ";j++}
+          if(!w[j].s&&w[j].h&&w[j].n==n0){g+=wt(w[j]);j++}
+          else if(w[j].s&&w[j+1]&&!w[j+1].s&&w[j+1].h&&w[j+1].n==n0){g+=" ";j++}
           else break;
         }
-        s+="{{"+g+"}}";i=j-1;
+        s+="{{"+(n0?`c${n0}::`:"")+g+"}}";i=j-1;
       }else s+=wt(w[i]);
     }
     return (L.k?"#".repeat(L.k)+" ":"")+s;
@@ -446,7 +448,7 @@ function legacyToHtml(t,split){
   if(!t)return"";let k=0;
   let h=esc(t).replace(CRE,(m,c,x)=>`<span style="color:${c}">${x}</span>`);
   h=h.replace(/^(#{1,2}) (.*)$/gm,(m,a,b)=>`<b style="font-size:${a.length==1?28:20}px">${b}</b>`);
-  h=h.replace(KRE,(m,x)=>`<span class="cz" data-n="${split?++k:1}">${x}</span>`);
+  h=h.replace(KRE,(m,x)=>{const mm=x.match(/^c(\d+)::([\s\S]*)$/);let n,inner=x;if(mm){n=+mm[1];inner=mm[2].replace(/::[\s\S]*$/,"")}else n=split?++k:1;return `<span class="cz" data-n="${n}">${inner}</span>`});
   return h.replace(/\n/g,"<br>");
 }
 function htmlText(h){const t=document.createElement("template");t.innerHTML=String(h||"").replace(/<(br|\/div|\/p)>/gi," ");return t.content.textContent.replace(/\s+/g," ").trim()}
@@ -1413,7 +1415,7 @@ function act(a,id){
   else if(a=="cmmove"){sheet={t:"mv",x:"c",y:id}}
   else if(a=="cmdel"){sheet={t:"cf",x:"c",y:id}}
   else if(a=="doimp"&&impRes){
-    if(impRes.kind=="c"){impRes.items.forEach((c,i)=>{if(c.k=="c")addCloze(N.id,legacyToHtml(c.q,true),legacyToHtml(c.a||""));else put("cards",{id:uid(),deck:N.id,fmt:"h",q:legacyToHtml(c.q),a:legacyToHtml(c.a||""),box:1,due:today(),t:Date.now()+i})});toast("Cartes importées");N.v="deck"}
+    if(impRes.kind=="c"){impRes.items.forEach((c,i)=>{if(c.k=="c")addCloze(N.id,legacyToHtml(c.q),legacyToHtml(c.a||""));else put("cards",{id:uid(),deck:N.id,fmt:"h",q:legacyToHtml(c.q),a:legacyToHtml(c.a||""),box:1,due:today(),t:Date.now()+i})});toast("Cartes importées");N.v="deck"}
     else{
       let o=Math.max(0,...S.pre.filter(p=>p.deck==N.id).map(p=>p.order||0));
       impRes.items.forEach(b=>{o+=1000;const p={id:uid(),deck:N.id,text:b.text,order:o,t:Date.now()};if(b.color)p.color=b.color;put("pre",p)});
@@ -1427,7 +1429,7 @@ function act(a,id){
     const q=serialize(peTok);
     if(!hasK(q)){peNote="Touche au moins un mot à cacher.";render();return}
     const p=byId("pre",peId);
-    addCloze(N.id,legacyToHtml(q,true),"",p&&p.color);if(p)rem("pre",peId);peId=null;peTok=null;peNote="";
+    addCloze(N.id,legacyToHtml(q),"",p&&p.color);if(p)rem("pre",peId);peId=null;peTok=null;peNote="";
   }
   else if(a=="pdel"){if(armed==id){rem("pre",id);armed=null}else armed=id}
   else if(a=="merge")mergeWithNext(id);
