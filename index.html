@@ -321,7 +321,7 @@ function ser(node){
 const plain=t=>String(t||"").replace(CRE,"$2").replace(KRE,"$1").replace(/^#{1,2} /gm,"");
 const hasK=l=>/\{\{[\s\S]+?\}\}/.test(l);
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae");
-const safeImg=u=>typeof u=="string"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)?u:"";
+const safeImg=u=>typeof u=="string"&&/^data:image\/(jpeg|png|webp|gif|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(u)?u:"";
 /* ---------- arbre ---------- */
 const sortN=(a,b)=>a.name.localeCompare(b.name,"fr");
 const colOf=f=>(f&&f.color)||FC[0];
@@ -580,10 +580,29 @@ function toggleCz(){
   const sp=document.createElement("span");sp.className="cz";sp.dataset.n=cgrp;sp.appendChild(r.extractContents());sp.querySelectorAll(".cz").forEach(unwrap);r.insertNode(sp);
   s.removeAllRanges();syncDraft();updCount();
 }
+function svgToData(src){
+  try{
+    const doc=new DOMParser().parseFromString(String(src).replace(/^\s*```[a-z]*\s*|\s*```\s*$/g,"").trim(),"image/svg+xml"),svg=doc.documentElement;
+    if(!svg||svg.nodeName!="svg"||doc.querySelector("parsererror"))return null;
+    svg.querySelectorAll("script,foreignObject,iframe,object,embed,audio,video,canvas").forEach(e=>e.remove());
+    [svg,...svg.querySelectorAll("*")].forEach(e=>[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&!/^#/.test(a.value)))e.removeAttribute(a.name)}));
+    let vb=(svg.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+    if(vb.length!=4||vb.some(isNaN)){const w=parseFloat(svg.getAttribute("width"))||600,h=parseFloat(svg.getAttribute("height"))||400;vb=[0,0,w,h];svg.setAttribute("viewBox",vb.join(" "))}
+    svg.setAttribute("width",vb[2]);svg.setAttribute("height",vb[3]);
+    if(!svg.getAttribute("xmlns"))svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
+    const bg=doc.createElementNS("http://www.w3.org/2000/svg","rect");[["x",vb[0]],["y",vb[1]],["width",vb[2]],["height",vb[3]],["fill","#fff"]].forEach(([k,v])=>bg.setAttribute(k,v));svg.insertBefore(bg,svg.firstChild);
+    const out=new XMLSerializer().serializeToString(svg);if(out.length>300000)return null;
+    return "data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(out)));
+  }catch(e){return null}
+}
 async function insertImgFile(file){
   const ed=edEl();if(!ed)return;toast("Image en cours…");
-  try{const i=await loadImg(file,1000);ed.focus();document.execCommand("insertHTML",false,`<img src="${i.url}">`);syncDraft();toast("Image ajoutée")}
-  catch(e){toast("L’image n’a pas pu être lue.")}
+  try{
+    let url;
+    if(file.type=="image/svg+xml"||/\.svg$/i.test(file.name||"")){url=svgToData(await file.text());if(!url)throw 0}
+    else url=(await loadImg(file,1000)).url;
+    ed.focus();document.execCommand("insertHTML",false,`<img src="${url}">`);syncDraft();toast("Image ajoutée")
+  }catch(e){toast("L’image n’a pas pu être lue.")}
 }
 /* ---------- schémas (masquage d’image + dessin) ---------- */
 const fx=n=>Math.round(n*10)/10;
@@ -769,7 +788,7 @@ function vAdd(){
   else b=sceneHtml()+`<div class="lbl">Question (facultatif)</div>${fld("rf","Ex. : Nomme la zone cachée")}<div class="lbl">Infos en plus (facultatif)</div>${fld("vf","Affichées après la réponse")}`;
   const tb=`<button class="ib fb" data-keep data-a="f" data-id="bold" aria-label="Gras"><b>G</b></button><button class="ib fb" data-keep data-a="f" data-id="italic" aria-label="Italique"><i>I</i></button><button class="ib fb" data-keep data-a="f" data-id="underline" aria-label="Souligné"><u>S</u></button><button class="ib fb" data-keep data-a="f" data-id="strikeThrough" aria-label="Barré"><s>S</s></button><button class="ib fb" data-keep data-a="f" data-id="smaller" aria-label="Rétrécir">A−</button><button class="ib fb" data-keep data-a="f" data-id="bigger" aria-label="Agrandir">A+</button><button class="ib fb" data-keep data-a="colbtn" aria-label="Couleur du texte">${ic("color")}</button><button class="ib fb hl" data-keep data-a="hlbtn" aria-label="Surligner"><span>ab</span></button>`
    +(D.tab=="c"?`<button class="ib fb" data-keep data-a="hidebtn" aria-label="Créer un trou">${ic("cloze")}</button>`:"")
-   +(D.tab=="f"?`<label class="ib fb" aria-label="Ajouter une image">${ic("image")}<input type="file" id="pimg" accept="image/*" hidden></label>`:"")
+   +((D.tab=="f"||D.tab=="c")?`<label class="ib fb" aria-label="Ajouter une image">${ic("image")}<input type="file" id="pimg" accept="image/*" hidden></label>`:"")
    +`<button class="ib fb" data-keep data-a="sheet" data-id="imp" aria-label="Importer des fiches">${ic("imp")}</button>`;
   return `<div class="hdr"><button class="ib" data-a="addback" aria-label="Retour">${ic("back")}</button><b class="ht">${editCard?"Modifier la carte":"Ajouter des cartes"}</b><button class="ok" data-a="addsave" aria-label="Enregistrer">${ic("check")}</button></div>${tabs}`
    +`<div id="tbar"><div class="pop" id="pop">${TC.map(c=>`<button class="sw" style="background:${c}" data-keep data-a="colset" data-id="${c.slice(1)}" aria-label="Couleur"></button>`).join("")}<button class="sw x" data-keep data-a="colset" data-id="none" aria-label="Sans couleur">×</button></div><div class="pop" id="pop2">${HC.map(c=>`<button class="sw" style="background:${c}" data-keep data-a="hlset" data-id="${c.slice(1)}" aria-label="Surlignage"></button>`).join("")}<button class="sw x" data-keep data-a="hlset" data-id="none" aria-label="Sans surlignage">×</button></div><div class="tscroll">${tb}</div></div>`+b;
@@ -792,7 +811,7 @@ const accStat=()=>`<span class="si">${syncIcon(syncState().s)}</span><span>${esc
 window.addEventListener("syncstate",()=>{const e=document.getElementById("syncind");if(e)e.outerHTML=syncInd();const a=document.getElementById("accstat");if(a)a.innerHTML=accStat()});
 const IMGRE=/data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+/g;
 function imgInv(){
-  const seen=new Map(),scan=h=>{if(typeof h!="string")return;(h.match(IMGRE)||[]).forEach(u=>seen.set(u,u.length))};
+  const seen=new Map(),scan=h=>{if(typeof h!="string")return;(h.match(IMGRE)||[]).forEach(u=>{if(!u.startsWith("data:image/svg"))seen.set(u,u.length)})};
   S.cards.forEach(c=>{scan(c.q);scan(c.a);scan(c.img)});S.scenes.forEach(x=>scan(x.bg));
   let bytes=0;seen.forEach(v=>bytes+=v);return{n:seen.size,bytes,urls:[...seen.keys()]};
 }
@@ -1488,6 +1507,7 @@ document.addEventListener("paste",e=>{
   e.preventDefault();const cd=e.clipboardData||window.clipboardData,f=cd.files&&cd.files[0];
   if(f&&/^image\//.test(f.type)){insertImgFile(f);return}
   const html=cd.getData("text/html"),txt=cd.getData("text/plain");
+  if(/<svg[\s>]/i.test(txt)&&/<\/svg>/i.test(txt)){const m=txt.match(/<svg[\s\S]*<\/svg>/i),u=m&&svgToData(m[0]);if(u){document.execCommand("insertHTML",false,`<img src="${u}">`);syncDraft();toast("Schéma ajouté");return}}
   if(html)document.execCommand("insertHTML",false,cleanHtml(html));else document.execCommand("insertText",false,txt);
   if(D.tab=="c"&&t.id=="rf")convertBraces(t);
   syncDraft();updCount();
